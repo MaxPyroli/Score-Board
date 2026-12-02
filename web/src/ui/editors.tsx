@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { draftScope, useDraft } from "../draftState";
-import { Chip, Chips, PlayerGrid, RulesButton, Score, Section, Stepper, TopBar } from "./components";
+import { Chip, Chips, Dialog, PlayerGrid, RulesButton, Score, Section, Stepper, TopBar } from "./components";
 import { PlusMinus } from "./PlusMinus";
 import { WonderBadge, type WonderSymbol } from "./WonderIcons";
 import { RulesSheet } from "./RulesSheet";
@@ -21,7 +21,10 @@ import {
   buildWonders, draftFromSheet as wonderDraftFrom, emptyDraft as emptyWonderDraft, sevenWondersModule,
   type WonderDraft,
 } from "../games/sevenwonders";
-import { buildFree, changesOf, emptyFreeDraft, freeDraftFrom, negateRound, winnerRound, type FreeDraft, type FreeRound } from "../games/counter";
+import {
+  emptyFlip7Hand, flip7Score, FLIP7_BONUSES, FLIP7_NUMBERS, FLIP7_SEVEN, FLIP7_SEVEN_BONUS, withBonusToggled, withNumberToggled, type Flip7Hand,
+} from "../games/flip7";
+import { FLIP7, buildFree, changesOf, emptyFreeDraft, freeDraftFrom, negateRound, winnerRound, type FreeDraft, type FreeRound } from "../games/counter";
 
 const title = (match: StoredMatch, index: number | null) =>
   match.moduleId === "rail" || match.moduleId === "sevenwonders"
@@ -658,6 +661,70 @@ export function SevenWondersEditor(props: EditorProps) {
         </button>
       )}
       <p className="hint">Touche « ? » pour savoir quoi remplir. Un champ vide compte 0. Les points sont calculés pour toi, mais gardés secrets jusqu'à la révélation finale.</p>
+    </Frame>
+  );
+}
+
+/** Flip 7 : points de chaque joueur, avec une aide au décompte (cartes numérotées, bonus, ×2) qui remplit le score. */
+export function Flip7Editor(props: EditorProps) {
+  const { match, roundIndex, onSave } = props;
+  const module = FLIP7;
+  const ids = match.players.map((p) => p.id);
+  const nameOf = (id: string) => match.players.find((p) => p.id === id)?.name ?? id;
+  const [draft, setDraft] = useDraft<FreeDraft>(draftScope(match.id, roundIndex), "draft", () => {
+    const existing = roundIndex !== null ? match.rounds[roundIndex] : undefined;
+    return existing === undefined ? emptyFreeDraft(ids) : freeDraftFrom(module.decodeRound(existing), ids);
+  });
+  const [counting, setCounting] = useState<string | null>(null);
+  const [hand, setHand] = useState<Flip7Hand>(emptyFlip7Hand);
+  const built = useMemo(() => buildFree(draft, nameOf, false), [draft]); // eslint-disable-line react-hooks/exhaustive-deps
+  const setText = (id: string, v: string) => setDraft((d) => ({ ...d, texts: { ...d.texts, [id]: v } }));
+  const result = flip7Score(hand);
+  const open = (id: string) => { setHand(emptyFlip7Hand()); setCounting(id); };
+
+  return (
+    <Frame
+      {...props}
+      canSave={!!built.round}
+      rulesFocus="manche"
+      onValidate={() => built.round && onSave(module.encodeRound(built.round))}
+      footer={built.error ? <div className="error">{built.error}</div> : <div className="hint">Un champ vide compte 0 (joueur qui a sauté).</div>}
+    >
+      <Section title="Points de la manche">
+        <ScoreInputs
+          match={match} texts={draft.texts} negatives={draft.negatives} allowNegativeToggle={false}
+          onText={setText} onNegative={() => {}}
+          extra={(id) => (
+            <button type="button" className="chip" aria-label={`Compter les cartes de ${nameOf(id)}`} onClick={() => open(id)}>🃏</button>
+          )}
+        />
+        <p className="hint">Touche 🃏 pour compter les cartes d'un joueur : l'appli calcule ses points.</p>
+      </Section>
+      {counting && (
+        <Dialog title={`Cartes de ${nameOf(counting)}`} onClose={() => setCounting(null)}>
+          <p className="hint">Numéros devant lui (jamais deux fois le même) :</p>
+          <Chips>
+            {FLIP7_NUMBERS.map((n) => (
+              <Chip key={n} label={String(n)} selected={hand.numbers.includes(n)} onClick={() => setHand((h) => withNumberToggled(h, n))} />
+            ))}
+          </Chips>
+          <p className="hint">Cartes bonus :</p>
+          <Chips>
+            {FLIP7_BONUSES.map((n) => (
+              <Chip key={n} label={`+${n}`} selected={hand.bonuses.includes(n)} onClick={() => setHand((h) => withBonusToggled(h, n))} />
+            ))}
+            <Chip label="×2" selected={hand.doubled} onClick={() => setHand((h) => ({ ...h, doubled: !h.doubled }))} />
+          </Chips>
+          <p className="center">
+            <strong>{result.total} point{result.total > 1 ? "s" : ""}</strong>
+            {result.flip7 && ` · Flip 7 ! (${FLIP7_SEVEN} numéros, +${FLIP7_SEVEN_BONUS})`}
+          </p>
+          <div className="buttons">
+            <button className="btn outline" onClick={() => { setText(counting, "0"); setCounting(null); }}>A sauté (0)</button>
+            <button className="btn" onClick={() => { setText(counting, String(result.total)); setCounting(null); }}>Valider</button>
+          </div>
+        </Dialog>
+      )}
     </Frame>
   );
 }

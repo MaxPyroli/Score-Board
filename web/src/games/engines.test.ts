@@ -284,3 +284,32 @@ describe("Compteur libre : modes", () => {
     expect(changesOf(adjustRound(ids, "B", 5), ids)).toEqual([{ id: "B", delta: 5 }]);
   });
 });
+
+import { emptyFlip7Hand, flip7Score, withBonusToggled, withNumberToggled } from "./flip7";
+
+describe("Flip 7 : décompte d'une main", () => {
+  it("additionne les numéros et les bonus", () => {
+    let h = emptyFlip7Hand();
+    expect(flip7Score(h).total).toBe(0);
+    for (const n of [3, 8, 12]) h = withNumberToggled(h, n);
+    h = withBonusToggled(h, 4);
+    expect(flip7Score(h).total).toBe(27);
+  });
+  it("le ×2 ne double que les numéros", () => {
+    let h = { ...emptyFlip7Hand(), doubled: true };
+    for (const n of [5, 6]) h = withNumberToggled(h, n);
+    h = withBonusToggled(h, 10);
+    expect(flip7Score(h).total).toBe(32);
+  });
+  it("sept numéros différents : +15", () => {
+    let h = emptyFlip7Hand();
+    for (const n of [0, 1, 2, 3, 4, 5, 6]) h = withNumberToggled(h, n);
+    const r = flip7Score(h);
+    expect(r.flip7).toBe(true);
+    expect(r.total).toBe(21 + 15);
+  });
+  it("toucher deux fois un numéro le retire", () => {
+    const h = withNumberToggled(withNumberToggled(emptyFlip7Hand(), 7), 7);
+    expect(h.numbers).toEqual([]);
+  });
+});

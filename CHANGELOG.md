@@ -3,7 +3,7 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.018 · 2 déc. 2026
-- Nouveau jeu : Flip 7 (3 à 18 joueurs), compteur par manche, fin à 200 points (réglable), règles intégrées.
+- Nouveau jeu : Flip 7 (3 à 18 joueurs), compteur par manche, fin à 200 points (réglable), règles intégrées, et aide au décompte des cartes (numéros, bonus, ×2, Flip 7).
 
 ## v0.017 · 7 nov. 2026
 - Tarot : blancs d'atout et de tête (variante de table), 10 points de chaque adversaire pour celui qui en a un, quel que soit le résultat du contrat.
