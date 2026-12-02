@@ -9,7 +9,7 @@ import { sevenWondersModule } from "./sevenwonders";
 import { ASSISTANT_FEATURE } from "../assistant";
 import { SKYJO_DEFAULT_TARGET, buildSkyjo, calculerSkyjo, skyjoModule, summarizeSkyjo } from "./skyjo";
 import {
-  COUNTER_MODES, FREE, SETTING_MODE, counterModule, adjustRound, SETTING_ROUNDS, SETTING_START, SIX_QUI_PREND, buildFree, changesOf, lowestWinsFor, modeOf,
+  COUNTER_MODES, FREE, SETTING_MODE, counterModule, adjustRound, SETTING_ROUNDS, SETTING_START, SIX_QUI_PREND, FLIP7, buildFree, changesOf, lowestWinsFor, modeOf,
   negateRound, startOf, type CounterMode, type FreeRound,
 } from "./counter";
 import { SushiSetup } from "../ui/SushiSetup";
@@ -484,6 +484,7 @@ function buildGames(): GameDefinition[] {
   return [
     tarot, skyjo, railGame(), sevenWondersGame(), sushiGame(),
     counterGame(SIX_QUI_PREND, "2 à 10 joueurs · têtes de bœuf additionnées, fin à 66, le plus petit score gagne", true, "66", false, true),
+    counterGame(FLIP7, "3 à 18 joueurs · cartes retournées, 7 cartes différentes = +15, premier à 200 points", false, "200", false),
     freeCounterGame(),
   ];
 }

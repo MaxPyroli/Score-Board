@@ -152,6 +152,39 @@ const skyjo = (): RulesDoc => ({
   ],
 });
 
+const flip7 = (): RulesDoc => ({
+  title: "Flip 7",
+  summary:
+    "Jeu de cartes de 3 à 18 joueurs. À son tour, on retourne une carte de plus (ou on s'arrête) pour accumuler des cartes numérotées différentes sans jamais en piocher deux identiques. " +
+    "Le premier à atteindre 200 points l'emporte.",
+  sections: [
+    {
+      id: "manche",
+      title: "Une manche",
+      bullets: [
+        "Chacun retourne des cartes l'une après l'autre devant lui, ou s'arrête pour garder ses points.",
+        "Piocher deux fois le même numéro fait « sauter » : on marque 0 pour la manche (sauf avec une carte Seconde chance).",
+        "Réunir 7 numéros différents : « Flip 7 », la manche s'arrête aussitôt et ce joueur gagne 15 points de bonus.",
+        "Cartes spéciales : Gel (arrête un joueur), Pioche trois, Seconde chance ; les cartes bonus ajoutent +2 à +10 ou doublent les cartes numérotées (×2).",
+      ],
+    },
+    {
+      id: "fin",
+      title: "Fin de partie",
+      paragraphs: ["Quand un joueur atteint ou dépasse 200 points à la fin d'une manche, la partie s'arrête : le plus gros total gagne."],
+    },
+    {
+      id: "appli",
+      title: "Dans l'appli",
+      bullets: [
+        "À chaque manche, tape les points de chaque joueur (un champ vide compte 0, un joueur qui a sauté marque 0).",
+        "Dès qu'un joueur atteint 200 points (réglable à la création), l'appli termine la partie toute seule.",
+        "Chaque invité peut saisir lui-même son score depuis son téléphone.",
+      ],
+    },
+  ],
+});
+
 const sixQuiPrend = (): RulesDoc => ({
   title: "6 qui prend !",
   summary:
@@ -403,7 +436,7 @@ const sushi = (): RulesDoc => ({
   ],
 });
 
-const DOCS: Record<string, () => RulesDoc> = { tarot, skyjo, rail, sevenwonders, sushi, sixquiprend: sixQuiPrend, free };
+const DOCS: Record<string, () => RulesDoc> = { tarot, skyjo, rail, sevenwonders, sushi, sixquiprend: sixQuiPrend, flip7, free };
 
 /** Règles d'un jeu (par identifiant), ou `undefined` si le jeu n'en a pas. */
 export const rulesFor = (gameId: string): RulesDoc | undefined => DOCS[gameId]?.();
