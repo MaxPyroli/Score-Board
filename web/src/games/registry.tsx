@@ -9,11 +9,11 @@ import { sevenWondersModule } from "./sevenwonders";
 import { ASSISTANT_FEATURE } from "../assistant";
 import { SKYJO_DEFAULT_TARGET, buildSkyjo, calculerSkyjo, skyjoModule, summarizeSkyjo } from "./skyjo";
 import {
-  COUNTER_MODES, FREE, SETTING_MODE, counterModule, adjustRound, SETTING_ROUNDS, SETTING_START, SIX_QUI_PREND, buildFree, changesOf, lowestWinsFor, modeOf,
+  COUNTER_MODES, FREE, SETTING_MODE, counterModule, adjustRound, SETTING_ROUNDS, SETTING_START, SIX_QUI_PREND, FLIP7, buildFree, changesOf, lowestWinsFor, modeOf,
   negateRound, startOf, type CounterMode, type FreeRound,
 } from "./counter";
 import { SushiSetup } from "../ui/SushiSetup";
-import { CounterEditor, RailEditor, SevenWondersEditor, SkyjoEditor, SushiEditor, TarotEditor, WinnerEditor } from "../ui/editors";
+import { CounterEditor, Flip7Editor, RailEditor, SevenWondersEditor, SkyjoEditor, SushiEditor, TarotEditor, WinnerEditor } from "../ui/editors";
 import {
   SETTING_EDITION, SETTING_GLOBETROTTER, SETTING_LONGEST, SETTING_STATIONS, editionDefaults, editionOf, railModule,
 } from "./rail";
@@ -90,6 +90,8 @@ export interface GuestEntryConfig {
 /** Tout ce que l'interface a besoin de savoir d'un jeu (écrans communs génériques). */
 export interface GameDefinition {
   id: string;
+  /** Nouveauté pas encore officielle : cachée de la liste tant que le mode bêta n'est pas activé sur l'appareil. */
+  beta?: boolean;
   displayName: string;
   tagline: string;
   minPlayers: number;
@@ -484,6 +486,7 @@ function buildGames(): GameDefinition[] {
   return [
     tarot, skyjo, railGame(), sevenWondersGame(), sushiGame(),
     counterGame(SIX_QUI_PREND, "2 à 10 joueurs · têtes de bœuf additionnées, fin à 66, le plus petit score gagne", true, "66", false, true),
+    { ...counterGame(FLIP7, "3 à 18 joueurs · cartes retournées, 7 cartes différentes = +15, premier à 200 points", false, "200", false), Editor: Flip7Editor, beta: true },
     freeCounterGame(),
   ];
 }

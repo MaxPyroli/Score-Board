@@ -3,7 +3,7 @@
  * dans l'esprit du jeu : couleurs, motifs). Pour mettre ta propre image, dépose dans `src/assets/games/` :
  *  - `<jeu>-bg.jpg`   : visuel de fond (à droite, fondu vers la couleur du jeu côté titre) ;
  *  - `<jeu>-logo.png` : logo du jeu, posé à droite par-dessus le fond (le titre reste en texte).
- * `<jeu>` = tarot, skyjo, sixquiprend ou free ; formats acceptés : jpg, jpeg, png, webp, svg.
+ * `<jeu>` = tarot, skyjo, sixquiprend, flip7 ou free ; formats acceptés : jpg, jpeg, png, webp, svg.
  * Tes fichiers remplacent les fonds par défaut.
  */
 // Les options de import.meta.glob doivent être écrites en littéral (Vite les lit à la construction).

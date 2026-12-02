@@ -87,11 +87,23 @@ const tarot = (): RulesDoc => ({
       },
     },
     {
+      id: "blancs",
+      title: "Les blancs (variante de table)",
+      paragraphs: [
+        "Ce n'est pas dans les règles officielles de la FFT : certaines tables jouent les « blancs » ou « misères ». Dans l'appli, un joueur qui en a un reçoit 10 points de chaque adversaire, quel que soit le résultat du contrat ; ce n'est ni multiplié par le contrat ni réparti par camp.",
+      ],
+      bullets: [
+        "Blanc d'atout : aucun atout dans la main, l'Excuse comprise.",
+        "Blanc de tête : aucune figure (roi, dame, cavalier, valet) ; les bouts sont permis.",
+        "Un joueur peut avoir les deux, et plusieurs joueurs peuvent avoir le même blanc.",
+      ],
+    },
+    {
       id: "appli",
       title: "Dans l'appli",
       bullets: [
         "Choisis le preneur (et l'appelé à 5 joueurs), le contrat et le nombre de bouts, puis règle les points faits par l'attaque avec le curseur : les points de la défense s'affichent en miroir.",
-        "Ajoute la poignée, le petit au bout et le chelem s'il y en a eu : l'aperçu des points se met à jour en direct.",
+        "Ajoute la poignée, le petit au bout, le chelem et les blancs s'il y en a eu : l'aperçu des points se met à jour en direct.",
         "Option « demi-points » à la création de la partie pour les tables qui comptent les 0,5.",
         "Le Tarot se saisit depuis l'appareil de l'hôte.",
       ],
@@ -135,6 +147,39 @@ const skyjo = (): RulesDoc => ({
         "Pour chaque joueur, tape le total de ses cartes (le bouton « − » sert aux totaux négatifs), puis indique qui a terminé la manche.",
         "L'appli applique le doublement toute seule et affiche le détail dans l'historique.",
         "Chaque invité peut saisir lui-même son score depuis son téléphone ; la manche s'ajoute quand tout le monde a saisi.",
+      ],
+    },
+  ],
+});
+
+const flip7 = (): RulesDoc => ({
+  title: "Flip 7",
+  summary:
+    "Jeu de cartes de 3 à 18 joueurs. À son tour, on retourne une carte de plus (ou on s'arrête) pour accumuler des cartes numérotées différentes sans jamais en piocher deux identiques. " +
+    "Le premier à atteindre 200 points l'emporte.",
+  sections: [
+    {
+      id: "manche",
+      title: "Une manche",
+      bullets: [
+        "Chacun retourne des cartes l'une après l'autre devant lui, ou s'arrête pour garder ses points.",
+        "Piocher deux fois le même numéro fait « sauter » : on marque 0 pour la manche (sauf avec une carte Seconde chance).",
+        "Réunir 7 numéros différents : « Flip 7 », la manche s'arrête aussitôt et ce joueur gagne 15 points de bonus.",
+        "Cartes spéciales : Gel (arrête un joueur), Pioche trois, Seconde chance ; les cartes bonus ajoutent +2 à +10 ou doublent les cartes numérotées (×2).",
+      ],
+    },
+    {
+      id: "fin",
+      title: "Fin de partie",
+      paragraphs: ["Quand un joueur atteint ou dépasse 200 points à la fin d'une manche, la partie s'arrête : le plus gros total gagne."],
+    },
+    {
+      id: "appli",
+      title: "Dans l'appli",
+      bullets: [
+        "À chaque manche, tape les points de chaque joueur (un champ vide compte 0, un joueur qui a sauté marque 0), ou touche 🃏 pour cocher ses cartes : l'appli calcule (×2 sur les numéros seulement, +15 pour 7 numéros différents).",
+        "Dès qu'un joueur atteint 200 points (réglable à la création), l'appli termine la partie toute seule.",
+        "Chaque invité peut saisir lui-même son score depuis son téléphone.",
       ],
     },
   ],
@@ -391,7 +436,7 @@ const sushi = (): RulesDoc => ({
   ],
 });
 
-const DOCS: Record<string, () => RulesDoc> = { tarot, skyjo, rail, sevenwonders, sushi, sixquiprend: sixQuiPrend, free };
+const DOCS: Record<string, () => RulesDoc> = { tarot, skyjo, rail, sevenwonders, sushi, sixquiprend: sixQuiPrend, flip7, free };
 
 /** Règles d'un jeu (par identifiant), ou `undefined` si le jeu n'en a pas. */
 export const rulesFor = (gameId: string): RulesDoc | undefined => DOCS[gameId]?.();

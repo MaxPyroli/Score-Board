@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Chip, Chips, PlayerGrid, RulesButton, Score, Section, Stepper, TopBar } from "./components";
+import { draftScope, useDraft } from "../draftState";
+import { Chip, Chips, Dialog, PlayerGrid, RulesButton, Score, Section, Stepper, TopBar } from "./components";
 import { PlusMinus } from "./PlusMinus";
 import { WonderBadge, type WonderSymbol } from "./WonderIcons";
 import { RulesSheet } from "./RulesSheet";
@@ -7,7 +8,7 @@ import { plain, type GameModule, type StoredMatch } from "../core";
 import type { EditorProps } from "../games/registry";
 import {
   atoutsRequis, buildRound, calculer, CHELEM_CHOICES, CONTRACTS, draftFromRound, draftStep, initialDraft, POIGNEES,
-  pointsDefense, pointsVerrouilles, seuilRequis, tarotModule, TOTAL_POINTS, withChelem, withPoints, withPointsDelta,
+  MISERES, MISERE_POINTS, pointsDefense, pointsVerrouilles, seuilRequis, tarotModule, TOTAL_POINTS, withChelem, withMisereToggled, withPoints, withPointsDelta,
   type TarotDraft,
 } from "../games/tarot";
 import { buildSkyjo, calculerSkyjo, emptySkyjoDraft, skyjoDraftFrom, skyjoModule, type SkyjoDraft } from "../games/skyjo";
@@ -20,7 +21,10 @@ import {
   buildWonders, draftFromSheet as wonderDraftFrom, emptyDraft as emptyWonderDraft, sevenWondersModule,
   type WonderDraft,
 } from "../games/sevenwonders";
-import { buildFree, changesOf, emptyFreeDraft, freeDraftFrom, negateRound, winnerRound, type FreeDraft, type FreeRound } from "../games/counter";
+import {
+  emptyFlip7Hand, flip7Score, FLIP7_BONUSES, FLIP7_NUMBERS, FLIP7_SEVEN, FLIP7_SEVEN_BONUS, withBonusToggled, withNumberToggled, type Flip7Hand,
+} from "../games/flip7";
+import { FLIP7, buildFree, changesOf, emptyFreeDraft, freeDraftFrom, negateRound, winnerRound, type FreeDraft, type FreeRound } from "../games/counter";
 
 const title = (match: StoredMatch, index: number | null) =>
   match.moduleId === "rail" || match.moduleId === "sevenwonders"
@@ -64,7 +68,7 @@ function Frame(props: EditorProps & { children: React.ReactNode; footer: React.R
 export function TarotEditor(props: EditorProps) {
   const { match, roundIndex, onSave } = props;
   const demiPoints = match.settings[tarotModule.SETTING_DEMI_POINTS] === "true";
-  const [draft, setDraft] = useState<TarotDraft>(() => {
+  const [draft, setDraft] = useDraft<TarotDraft>(draftScope(match.id, roundIndex), "draft", () => {
     const existing = roundIndex !== null ? match.rounds[roundIndex] : undefined;
     return existing !== undefined
       ? draftFromRound(tarotModule.decodeRound(existing), demiPoints)
@@ -200,6 +204,24 @@ export function TarotEditor(props: EditorProps) {
           ))}
         </Chips>
       </Section>
+
+      <Section title="Blancs (variante de table)">
+        <p className="hint">Chaque adversaire paie {MISERE_POINTS} points à celui qui a un blanc, quel que soit le résultat du contrat. Touche le ou les joueurs concernés.</p>
+        {MISERES.map((m) => (
+          <div key={m.id} className="misere-row">
+            <strong>{m.label}</strong>
+            <span className="hint">{m.help}</span>
+            <Chips>
+              {match.players.map((p) => (
+                <Chip
+                  key={p.id} label={p.name} selected={draft.miseres.some((x) => x.joueurId === p.id && x.type === m.id)}
+                  onClick={() => setDraft((d) => withMisereToggled(d, p.id, m.id))}
+                />
+              ))}
+            </Chips>
+          </div>
+        ))}
+      </Section>
     </Frame>
   );
 }
@@ -241,7 +263,7 @@ export function SkyjoEditor(props: EditorProps) {
   const { match, roundIndex, onSave } = props;
   const ids = match.players.map((p) => p.id);
   const nameOf = (id: string) => match.players.find((p) => p.id === id)?.name ?? id;
-  const [draft, setDraft] = useState<SkyjoDraft>(() => {
+  const [draft, setDraft] = useDraft<SkyjoDraft>(draftScope(match.id, roundIndex), "draft", () => {
     const existing = roundIndex !== null ? match.rounds[roundIndex] : undefined;
     return existing !== undefined ? skyjoDraftFrom(skyjoModule.decodeRound(existing), ids) : emptySkyjoDraft(ids);
   });
@@ -299,7 +321,7 @@ export function CounterEditor(props: EditorProps & { module: GameModule<FreeRoun
   const { match, roundIndex, onSave, module, allowNegative, negate } = props;
   const ids = match.players.map((p) => p.id);
   const nameOf = (id: string) => match.players.find((p) => p.id === id)?.name ?? id;
-  const [draft, setDraft] = useState<FreeDraft>(() => {
+  const [draft, setDraft] = useDraft<FreeDraft>(draftScope(match.id, roundIndex), "draft", () => {
     const existing = roundIndex !== null ? match.rounds[roundIndex] : undefined;
     if (existing === undefined) return emptyFreeDraft(ids);
     const round = module.decodeRound(existing);
@@ -330,7 +352,7 @@ export function CounterEditor(props: EditorProps & { module: GameModule<FreeRoun
 export function WinnerEditor(props: EditorProps & { module: GameModule<FreeRound> }) {
   const { match, roundIndex, onSave, module } = props;
   const ids = match.players.map((p) => p.id);
-  const [winners, setWinners] = useState<string[]>(() => {
+  const [winners, setWinners] = useDraft<string[]>(draftScope(match.id, roundIndex), "winners", () => {
     const existing = roundIndex !== null ? match.rounds[roundIndex] : undefined;
     return existing !== undefined ? changesOf(module.decodeRound(existing), ids).map((c) => c.id) : [];
   });
@@ -383,7 +405,7 @@ export function RailEditor(props: EditorProps) {
   const config = railConfig(match.settings);
   const ids = match.players.map((p) => p.id);
   const nameOf = (id: string) => match.players.find((p) => p.id === id)?.name ?? id;
-  const [drafts, setDrafts] = useState<Record<string, RailDraftSheet>>(() => {
+  const [drafts, setDrafts] = useDraft<Record<string, RailDraftSheet>>(draftScope(match.id, roundIndex), "drafts", () => {
     const existing = roundIndex !== null ? match.rounds[roundIndex] : undefined;
     const round = existing !== undefined ? railModule.decodeRound(existing) : null;
     return Object.fromEntries(ids.map((id) => [id, round?.sheets[id] ? draftFromSheet(round.sheets[id]) : emptyDraftSheet()]));
@@ -493,7 +515,7 @@ export function SushiEditor(props: EditorProps) {
   const existing = roundIndex !== null ? sushiModule.decodeRound(match.rounds[roundIndex]) : null;
   const dessert = existing ? existing.dessert : match.rounds.length >= ROUNDS_BEFORE_DESSERT;
   const fields = useMemo(() => fieldsFor(config, dessert), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [drafts, setDrafts] = useState<Record<string, SushiDraftSheet>>(() =>
+  const [drafts, setDrafts] = useDraft<Record<string, SushiDraftSheet>>(draftScope(match.id, roundIndex), "drafts", () =>
     Object.fromEntries(ids.map((id) => [id, sushiDraftFrom(existing?.sheets[id])])));
   const set = (id: string, key: string, value: number) =>
     setDrafts((d) => ({ ...d, [id]: { ...d[id], [key]: value ? String(value) : "" } }));
@@ -574,13 +596,13 @@ export function SevenWondersEditor(props: EditorProps) {
   const { match, roundIndex, onSave } = props;
   const ids = match.players.map((p) => p.id);
   const nameOf = (id: string) => match.players.find((p) => p.id === id)?.name ?? id;
-  const [drafts, setDrafts] = useState<Record<string, WonderDraft>>(() => {
+  const [drafts, setDrafts] = useDraft<Record<string, WonderDraft>>(draftScope(match.id, roundIndex), "drafts", () => {
     const existing = roundIndex !== null ? match.rounds[roundIndex] : undefined;
     const round = existing !== undefined ? sevenWondersModule.decodeRound(existing) : null;
     return Object.fromEntries(ids.map((id) => [id, round?.sheets[id] ? wonderDraftFrom(round.sheets[id]) : emptyWonderDraft()]));
   });
   // Un seul joueur à l'écran à la fois : on passe de l'un à l'autre avec les pastilles ou « Joueur suivant ».
-  const [current, setCurrent] = useState(0);
+  const [current, setCurrent] = useDraft(draftScope(match.id, roundIndex), "current", () => 0);
   const [help, setHelp] = useState<WonderSymbol | null>(null); // ligne dont l'aide est ouverte
   const set = (id: string, key: keyof WonderDraft, value: string) => setDrafts((d) => ({ ...d, [id]: { ...d[id], [key]: value } }));
   const built = useMemo(() => buildWonders(drafts, ids, nameOf), [drafts]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -639,6 +661,70 @@ export function SevenWondersEditor(props: EditorProps) {
         </button>
       )}
       <p className="hint">Touche « ? » pour savoir quoi remplir. Un champ vide compte 0. Les points sont calculés pour toi, mais gardés secrets jusqu'à la révélation finale.</p>
+    </Frame>
+  );
+}
+
+/** Flip 7 : points de chaque joueur, avec une aide au décompte (cartes numérotées, bonus, ×2) qui remplit le score. */
+export function Flip7Editor(props: EditorProps) {
+  const { match, roundIndex, onSave } = props;
+  const module = FLIP7;
+  const ids = match.players.map((p) => p.id);
+  const nameOf = (id: string) => match.players.find((p) => p.id === id)?.name ?? id;
+  const [draft, setDraft] = useDraft<FreeDraft>(draftScope(match.id, roundIndex), "draft", () => {
+    const existing = roundIndex !== null ? match.rounds[roundIndex] : undefined;
+    return existing === undefined ? emptyFreeDraft(ids) : freeDraftFrom(module.decodeRound(existing), ids);
+  });
+  const [counting, setCounting] = useState<string | null>(null);
+  const [hand, setHand] = useState<Flip7Hand>(emptyFlip7Hand);
+  const built = useMemo(() => buildFree(draft, nameOf, false), [draft]); // eslint-disable-line react-hooks/exhaustive-deps
+  const setText = (id: string, v: string) => setDraft((d) => ({ ...d, texts: { ...d.texts, [id]: v } }));
+  const result = flip7Score(hand);
+  const open = (id: string) => { setHand(emptyFlip7Hand()); setCounting(id); };
+
+  return (
+    <Frame
+      {...props}
+      canSave={!!built.round}
+      rulesFocus="manche"
+      onValidate={() => built.round && onSave(module.encodeRound(built.round))}
+      footer={built.error ? <div className="error">{built.error}</div> : <div className="hint">Un champ vide compte 0 (joueur qui a sauté).</div>}
+    >
+      <Section title="Points de la manche">
+        <ScoreInputs
+          match={match} texts={draft.texts} negatives={draft.negatives} allowNegativeToggle={false}
+          onText={setText} onNegative={() => {}}
+          extra={(id) => (
+            <button type="button" className="chip" aria-label={`Compter les cartes de ${nameOf(id)}`} onClick={() => open(id)}>🃏</button>
+          )}
+        />
+        <p className="hint">Touche 🃏 pour compter les cartes d'un joueur : l'appli calcule ses points.</p>
+      </Section>
+      {counting && (
+        <Dialog title={`Cartes de ${nameOf(counting)}`} onClose={() => setCounting(null)}>
+          <p className="hint">Numéros devant lui (jamais deux fois le même) :</p>
+          <Chips>
+            {FLIP7_NUMBERS.map((n) => (
+              <Chip key={n} label={String(n)} selected={hand.numbers.includes(n)} onClick={() => setHand((h) => withNumberToggled(h, n))} />
+            ))}
+          </Chips>
+          <p className="hint">Cartes bonus :</p>
+          <Chips>
+            {FLIP7_BONUSES.map((n) => (
+              <Chip key={n} label={`+${n}`} selected={hand.bonuses.includes(n)} onClick={() => setHand((h) => withBonusToggled(h, n))} />
+            ))}
+            <Chip label="×2" selected={hand.doubled} onClick={() => setHand((h) => ({ ...h, doubled: !h.doubled }))} />
+          </Chips>
+          <p className="center">
+            <strong>{result.total} point{result.total > 1 ? "s" : ""}</strong>
+            {result.flip7 && ` · Flip 7 ! (${FLIP7_SEVEN} numéros, +${FLIP7_SEVEN_BONUS})`}
+          </p>
+          <div className="buttons">
+            <button className="btn outline" onClick={() => { setText(counting, "0"); setCounting(null); }}>A sauté (0)</button>
+            <button className="btn" onClick={() => { setText(counting, String(result.total)); setCounting(null); }}>Valider</button>
+          </div>
+        </Dialog>
+      )}
     </Frame>
   );
 }

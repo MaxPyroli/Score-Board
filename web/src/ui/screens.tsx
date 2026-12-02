@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Dialog, PlayerGrid, RulesButton, Score, Section, Stepper, TopBar } from "./components";
 import { finishMatch, isFinished, isLobby, SETTING_LOBBY, isPending, matchWithRound, matchWithoutLastRound, plain, ranking, renamePlayer, resumeMatch, revealResults, validName, type Player, type StoredMatch } from "../core";
 import { sharingConfigured } from "../backend";
@@ -8,6 +8,7 @@ import { Meeple } from "./Meeple";
 import { Crown, MoreIcon, ShareIcon } from "./PlusMinus";
 import { ChangelogSheet } from "./ChangelogSheet";
 import { PrivacySheet } from "./PrivacySheet";
+import { makeTapCounter, setBetaMode, useBetaMode } from "../betaMode";
 import { ASSISTANT_FEATURE, setAssistantEnabled, useAssistant } from "../assistant";
 import { IS_BETA, PUBLIC_URL } from "../channel";
 import { CONTACT_EMAIL, CONTACT_URL, COPYRIGHT, CREDIT_SHORT, versionLabel } from "../version";
@@ -69,6 +70,8 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onJoin, onHistory
   const [changelogOpen, setChangelogOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const assistant = useAssistant();
+  const betaOn = useBetaMode();
+  const tap = useMemo(() => makeTapCounter(), []);
   // Les parties terminées vont dans l'historique ; l'accueil ne montre que celles en cours.
   const ongoing = matches.filter((m) => !isFinished(m));
   const finishedCount = matches.length - ongoing.length;
@@ -101,7 +104,7 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onJoin, onHistory
         )}
         <Section title="Nouvelle partie">
           <div className="games">
-            {GAMES.map((g) => {
+            {GAMES.filter((g) => !g.beta || betaOn).map((g) => {
               const bg = gameImage(g.id, "bg");
               const logo = gameImage(g.id, "logo");
               return (
@@ -133,13 +136,14 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onJoin, onHistory
         </Section>
       </main>
       <footer className="footer">
-        <span>{versionLabel} · <button className="link-small" onClick={() => setChangelogOpen(true)}>Notes de version</button></span>
+        <span><span onClick={() => { if (!IS_BETA && tap()) setBetaMode(!betaOn); }}>{versionLabel}</span> · <button className="link-small" onClick={() => setChangelogOpen(true)}>Notes de version</button></span>
         {ASSISTANT_FEATURE && (
           <label className="assistant-toggle" title="Ajoute des aides aux jeux compatibles, marqués d'un tampon (menus, choix par catégories…)">
             <input type="checkbox" checked={assistant} onChange={(e) => setAssistantEnabled(e.target.checked)} />
             <span>Mode assistant</span>
           </label>
         )}
+        {!IS_BETA && betaOn && <span>Mode bêta activé · <button className="link-small" onClick={() => setBetaMode(false)}>Quitter</button></span>}
         {IS_BETA && <span>Version de test · <a href={PUBLIC_URL}>Version publique</a></span>}
         <span className="footer-links">
           <button className="link-small" onClick={() => setPrivacyOpen(true)}>Confidentialité</button>

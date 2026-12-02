@@ -261,6 +261,7 @@ button.card { text-align: left; width: 100%; }
 [data-game="skyjo"] { --g1: #0b5d8a; --g2: #1d3f9b; --primary: #1d6fb8; --primary-soft: #dbeafe; }
 [data-game="sixquiprend"] { --g1: #b4430c; --g2: #7c2d12; --primary: #c2570c; --primary-soft: #fde8d6; }
 [data-game="sevenwonders"] { --g1: #c9922b; --g2: #6b3d0a; --primary: #9a6408; --primary-soft: #f8ecc9; }
+[data-game="flip7"] { --g1: #0f8b8d; --g2: #1f3a5f; --primary: #0b7285; --primary-soft: #d3f0f4; }
 [data-game="rail"] { --g1: #8f1d2c; --g2: #4a1020; --primary: #b32a3d; --primary-soft: #fadde1; }
 [data-game="sushi"] { --g1: #e0533d; --g2: #8c2a4a; --primary: #d2452f; --primary-soft: #fde3dd; }
 [data-game="free"] { --g1: #878300; --g2: #5f5c02; }
@@ -269,6 +270,7 @@ button.card { text-align: left; width: 100%; }
   [data-game="skyjo"] { --primary: #7db7ff; --primary-soft: #18304f; }
   [data-game="sixquiprend"] { --primary: #ffa66b; --primary-soft: #4a2512; }
   [data-game="sevenwonders"] { --primary: #f0c05a; --primary-soft: #433010; }
+  [data-game="flip7"] { --primary: #5fd0e0; --primary-soft: #123a44; }
   [data-game="rail"] { --primary: #ff8a98; --primary-soft: #4a1b24; }
   [data-game="sushi"] { --primary: #ff9a85; --primary-soft: #4d2119; }
 }
@@ -718,3 +720,6 @@ button:focus-visible, a:focus-visible, .chip:focus-visible, .btn:focus-visible {
 .privacy-summary { padding: 14px 16px; border-left: 6px solid var(--primary); display: flex; flex-direction: column; gap: 4px; }
 .privacy-summary p { margin: 0; }
 .rules-body a, .credits a { color: var(--primary); }
+
+/* Tarot : blancs */
+.misere-row { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }

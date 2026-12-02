@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildRound, calculer, atoutsRequis, draftFromRound, initialDraft, seuilRequis, summarize, tarotModule,
-  validateRound, withChelem, withPoints, withPointsDelta, pointsDefense, type TarotRound,
+  buildRound, calculer, atoutsRequis, withMisereToggled, draftFromRound, initialDraft, seuilRequis, summarize, tarotModule,
+  validateRound, withChelem, withPoints, withPointsDelta, pointsDefense, type TarotDraft, type TarotRound,
 } from "./tarot";
 import { buildSkyjo, calculerSkyjo, emptySkyjoDraft, skyjoModule } from "./skyjo";
 import { buildFree, emptyFreeDraft, FREE } from "./counter";
@@ -100,10 +100,17 @@ describe("Tarot : barème", () => {
 });
 
 describe("Tarot : formulaire", () => {
-  it("brouillon initial valide à 3, 4 et 5 joueurs", () => {
+  it("brouillon initial : preneur (et appelé à 5) à choisir, puis valide à 3, 4 et 5 joueurs", () => {
     for (const n of [3, 4, 5]) {
       const ids = ["A", "B", "C", "D", "E"].slice(0, n);
-      expect(buildRound(initialDraft(ids, false)).error).toBeUndefined();
+      const d = initialDraft(ids, false);
+      expect(buildRound(d).error).toMatch(/preneur/);
+      expect(buildRound({ ...d, preneurId: "A", appeleId: "B" }).error).toMatch(/contrat/);
+      const avecPreneur: TarotDraft = { ...d, preneurId: "A", contract: "GARDE" };
+      if (n === 5) {
+        expect(buildRound(avecPreneur).error).toMatch(/appelé/);
+        expect(buildRound({ ...avecPreneur, appeleId: "B" }).error).toBeUndefined();
+      } else expect(buildRound(avecPreneur).error).toBeUndefined();
     }
   });
 
@@ -146,6 +153,36 @@ describe("Tarot : formulaire", () => {
     const t = totals(tarotModule, m1);
     expect(somme(t)).toBeCloseTo(0);
     expect(totals(tarotModule, matchWithoutLastRound(m1)).A).toBe(90);
+  });
+
+  it("blancs : 10 points de chaque adversaire, indépendamment du contrat, somme nulle", () => {
+    const base = round({ contract: "PETITE", pointsRealises: 56, bouts: 0 });
+    const sans = calculer(base).points;
+    const avec = calculer({ ...base, miseres: [{ joueurId: "B", type: "ATOUT" }] });
+    // B reçoit 10 des 3 autres : +30 ; les autres paient 10
+    expect(avec.misere).toEqual({ A: -10, B: 30, C: -10, D: -10 });
+    expect(avec.points.B).toBe((sans.B ?? 0) + 30);
+    expect(avec.points.A).toBe((sans.A ?? 0) - 10);
+    expect(somme(avec.points)).toBeCloseTo(0);
+    // deux blancs pour le même joueur, et un blanc pour un autre
+    const deux = calculer({ ...base, miseres: [{ joueurId: "B", type: "ATOUT" }, { joueurId: "B", type: "TETE" }, { joueurId: "C", type: "TETE" }] });
+    expect(deux.misere).toEqual({ A: -30, B: 50, C: 10, D: -30 });
+    expect(somme(deux.points)).toBeCloseTo(0);
+    expect(calculer(base).misere).toEqual({});
+  });
+  it("blancs : saisie, validation, aller-retour et anciennes manches", () => {
+    const base = round({});
+    expect(() => validateRound({ ...base, miseres: [{ joueurId: "Z", type: "ATOUT" }] })).toThrow(/table/);
+    expect(() => validateRound({ ...base, miseres: [{ joueurId: "A", type: "ATOUT" }, { joueurId: "A", type: "ATOUT" }] })).toThrow(/deux fois/);
+    let d: TarotDraft = { ...initialDraft(["A", "B", "C", "D"], false), preneurId: "A", contract: "GARDE" };
+    d = withMisereToggled(d, "B", "TETE");
+    expect(buildRound(d).round?.miseres).toEqual([{ joueurId: "B", type: "TETE" }]);
+    expect(withMisereToggled(d, "B", "TETE").miseres).toEqual([]);
+    const r = buildRound(d).round!;
+    expect(tarotModule.decodeRound(tarotModule.encodeRound(r)).miseres).toEqual(r.miseres);
+    expect(buildRound(draftFromRound(r, false)).round).toEqual(r);
+    expect(tarotModule.decodeRound(tarotModule.encodeRound(base)).miseres).toBeUndefined(); // ancienne manche : aucun blanc
+    expect(summarize({ ...base, miseres: [{ joueurId: "B", type: "ATOUT" }] }, (id) => `J${id}`).detail).toMatch(/blanc d'atout \(JB\)$/);
   });
 
   it("résumé de manche", () => {
@@ -245,5 +282,50 @@ describe("Compteur libre : modes", () => {
     expect(adjustRound(ids, "C", -1).points).toEqual({ A: 0, B: 0, C: -1 });
     expect(negateRound({ points: { A: 60, B: 0, C: -5 } }).points).toEqual({ A: -60, B: 0, C: 5 });
     expect(changesOf(adjustRound(ids, "B", 5), ids)).toEqual([{ id: "B", delta: 5 }]);
+  });
+});
+
+import { emptyFlip7Hand, flip7Score, withBonusToggled, withNumberToggled } from "./flip7";
+
+describe("Flip 7 : décompte d'une main", () => {
+  it("additionne les numéros et les bonus", () => {
+    let h = emptyFlip7Hand();
+    expect(flip7Score(h).total).toBe(0);
+    for (const n of [3, 8, 12]) h = withNumberToggled(h, n);
+    h = withBonusToggled(h, 4);
+    expect(flip7Score(h).total).toBe(27);
+  });
+  it("le ×2 ne double que les numéros", () => {
+    let h = { ...emptyFlip7Hand(), doubled: true };
+    for (const n of [5, 6]) h = withNumberToggled(h, n);
+    h = withBonusToggled(h, 10);
+    expect(flip7Score(h).total).toBe(32);
+  });
+  it("sept numéros différents : +15", () => {
+    let h = emptyFlip7Hand();
+    for (const n of [0, 1, 2, 3, 4, 5, 6]) h = withNumberToggled(h, n);
+    const r = flip7Score(h);
+    expect(r.flip7).toBe(true);
+    expect(r.total).toBe(21 + 15);
+  });
+  it("toucher deux fois un numéro le retire", () => {
+    const h = withNumberToggled(withNumberToggled(emptyFlip7Hand(), 7), 7);
+    expect(h.numbers).toEqual([]);
+  });
+});
+
+import { makeTapCounter } from "../betaMode";
+
+describe("Mode bêta : 5 touches rapprochées", () => {
+  it("se déclenche à la 5ᵉ touche en moins de 3 s", () => {
+    let t = 0;
+    const tap = makeTapCounter(() => t);
+    const results = [0, 500, 1000, 1500, 2000].map((x) => { t = x; return tap(); });
+    expect(results).toEqual([false, false, false, false, true]);
+  });
+  it("trop espacées : rien", () => {
+    let t = 0;
+    const tap = makeTapCounter(() => t);
+    expect([0, 1500, 3100, 4700, 6300].map((x) => { t = x; return tap(); })).toEqual([false, false, false, false, false]);
   });
 });
