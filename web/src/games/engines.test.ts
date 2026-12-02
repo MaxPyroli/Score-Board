@@ -313,3 +313,19 @@ describe("Flip 7 : décompte d'une main", () => {
     expect(h.numbers).toEqual([]);
   });
 });
+
+import { makeTapCounter } from "../betaMode";
+
+describe("Mode bêta : 5 touches rapprochées", () => {
+  it("se déclenche à la 5ᵉ touche en moins de 3 s", () => {
+    let t = 0;
+    const tap = makeTapCounter(() => t);
+    const results = [0, 500, 1000, 1500, 2000].map((x) => { t = x; return tap(); });
+    expect(results).toEqual([false, false, false, false, true]);
+  });
+  it("trop espacées : rien", () => {
+    let t = 0;
+    const tap = makeTapCounter(() => t);
+    expect([0, 1500, 3100, 4700, 6300].map((x) => { t = x; return tap(); })).toEqual([false, false, false, false, false]);
+  });
+});

@@ -2,6 +2,9 @@
 
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
+## v0.019 · 2 déc. 2026
+- Réglage caché pour tester les nouveautés avant leur sortie officielle (ex. Flip 7).
+
 ## v0.018 · 2 déc. 2026
 - Nouveau jeu : Flip 7 (3 à 18 joueurs), compteur par manche, fin à 200 points (réglable), règles intégrées, et aide au décompte des cartes (numéros, bonus, ×2, Flip 7).
 
