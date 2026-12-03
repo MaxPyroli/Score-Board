@@ -772,7 +772,10 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
 .f7-banner.gold { color: #8a5a00; background: linear-gradient(180deg, #ffe18a, #f2b84b); padding: 2px 14px; border-radius: 999px; border: 2px solid var(--ink); animation: f7-pop .5s cubic-bezier(.3, 1.9, .5, 1); }
 .f7-banner.bust { color: var(--ink); }
 @keyframes f7-pop { from { transform: scale(.6); } to { transform: scale(1); } }
-.f7-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.f7-bust { margin-top: 10px; font-weight: 700; }
+.f7-bust.on { background: color-mix(in srgb, #d9482f 16%, var(--surface)); border-color: #d9482f; }
+.f7-links { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 8px 0 0; }
+.f7-links .link-small { padding: 6px 4px; }
 .f7-total { text-align: center; margin: 8px 0; font-size: 1.05rem; } .f7-total strong { font-size: 1.8rem; }
 .f7-manual { display: block; }
 .f7-foot { position: sticky; bottom: -20px; margin: 0 -20px -20px; padding: 6px 20px 20px; background: var(--surface); border-top: 1px solid var(--outline); }
