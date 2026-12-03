@@ -26,3 +26,12 @@ export function useMe(match: StoredMatch) {
   const valid = me === undefined || me === null || match.players.some((p) => p.id === me);
   return [valid ? me : undefined, setMe] as const;
 }
+
+/** Invité d'un salon : si un joueur porte son pseudo, c'est lui (sauf choix déjà fait). */
+export function presetMe(match: StoredMatch, pseudo: string): void {
+  try {
+    if (localStorage.getItem(key(match.id)) !== null) return;
+    const mine = match.players.find((p) => p.name.trim().toLowerCase() === pseudo.trim().toLowerCase());
+    if (mine) localStorage.setItem(key(match.id), mine.id);
+  } catch { /* sans importance */ }
+}

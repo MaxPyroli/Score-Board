@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Dialog, PlayerGrid, RulesButton, Score, Section, Stepper, TopBar } from "./components";
-import { finishMatch, isFinished, isLobby, SETTING_LOBBY, isPending, matchWithRound, matchWithoutLastRound, plain, ranking, renamePlayer, resumeMatch, revealResults, validName, type Player, type StoredMatch } from "../core";
+import { finishMatch, isFinished, isLobby, isPending, matchWithRound, matchWithoutLastRound, plain, ranking, renamePlayer, resumeMatch, revealResults, validName, type Player, type StoredMatch } from "../core";
 import { sharingConfigured } from "../backend";
 import { GAMES, type GameDefinition, type Values } from "../games/registry";
 import { forgetGroup, loadGroups, newId, rememberGroup } from "../store";
@@ -59,13 +59,15 @@ function MatchTicket({ match, game, status, scores, onOpen, onDelete }: {
   );
 }
 
-export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory }: {
+export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpenLive }: {
   matches: StoredMatch[];
   onNew(game: GameDefinition): void;
   onOpen(m: StoredMatch): void;
   onDelete(m: StoredMatch): void;
   /** Ouvre l'historique (parties terminées). */
   onHistory(): void;
+  /** Invité d'un salon dont l'hôte a lancé une partie : y retourner. */
+  onOpenLive?: () => void;
 }) {
   const [toDelete, setToDelete] = useState<StoredMatch | null>(null);
   const [changelogOpen, setChangelogOpen] = useState(false);
@@ -81,6 +83,16 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory }: {
     <div className="screen">
       <TopBar title={<><Meeple />Score Board</>} actions={<OnlineButton active={online.active} onClick={online.open} />} />
       <main className="content">
+        {online.active && (
+          <div className="card salon-banner">
+            <button className="salon-info" onClick={online.open}>
+              <span className="online-dot inline" aria-hidden="true" />
+              <strong>Salon</strong>
+              <span className="hint">{online.members.length} connecté{online.members.length > 1 ? "s" : ""}</span>
+            </button>
+            {onOpenLive && <button className="btn small" onClick={onOpenLive}>Retourner à la partie</button>}
+          </div>
+        )}
         {ongoing.length > 0 && (
         <Section title="Parties en cours">
           <div className="list">
@@ -226,17 +238,18 @@ const loadNames = (): string[] => {
   }
 };
 
-export function NewMatchScreen({ game, onBack, onStart, onInvite }: {
+export function NewMatchScreen({ game, onBack, onStart, salonPlayers }: {
   game: GameDefinition;
   onBack(): void;
   onStart(m: StoredMatch): void;
-  /** Crée la partie en salle d'attente et la partage tout de suite : les invités ajoutent eux-mêmes leur pseudo. */
-  onInvite(m: StoredMatch): void;
+  /** Hôte d'un salon : pseudos des personnes connectées, qui deviennent les joueurs de la partie. */
+  salonPlayers?: string[];
 }) {
   const [rulesOpen, setRulesOpen] = useState(false);
   const online = useOnline();
-  const [count, setCount] = useState(Math.max(game.minPlayers, Math.min(4, game.maxPlayers)));
-  const [names, setNames] = useState<string[]>(loadNames);
+  const [count, setCount] = useState(() =>
+    Math.max(game.minPlayers, Math.min(salonPlayers?.length ? salonPlayers.length : 4, game.maxPlayers)));
+  const [names, setNames] = useState<string[]>(() => (salonPlayers?.length ? salonPlayers : loadNames()));
   // Tous les réglages sont gardés en texte (« true »/« false », nombres, choix), comme dans la partie.
   const [values, setValues] = useState<Values>(() => ({
     ...Object.fromEntries(game.choiceOptions?.map((c) => [c.key, c.default]) ?? []),
@@ -299,11 +312,6 @@ export function NewMatchScreen({ game, onBack, onStart, onInvite }: {
     return { id: newId(), moduleId: game.id, players, rounds: [], settings, createdAt: Date.now() };
   };
   const start = () => onStart(build());
-  const invite = () => {
-    const m = build();
-    onInvite({ ...m, settings: { ...m.settings, [SETTING_LOBBY]: "true" } });
-  };
-
   return (
     <div className="screen" data-game={game.id}>
       <TopBar
@@ -339,7 +347,8 @@ export function NewMatchScreen({ game, onBack, onStart, onInvite }: {
             ))}
           </div>
           {duplicates && <p className="error">Deux joueurs ont le même nom.</p>}
-          {sharingConfigured && <p className="hint">Chacun veut jouer sur son téléphone ? Touche « Inviter » : tu partages un code et chaque invité tape son pseudo lui-même.</p>}
+          {salonPlayers?.length ? <p className="hint">Les joueurs viennent de ton salon : ceux qui sont connectés maintenant. Tu peux changer les noms.</p>
+            : sharingConfigured && <p className="hint">Pour jouer sur plusieurs téléphones : bouton de connexion en haut, « Créer un salon », puis reviens ici.</p>}
         </Section>
         {game.setup && <game.setup.Component values={values} setMany={(patch) => setValues((prev) => ({ ...prev, ...patch }))} players={count} />}
         {(game.choiceOptions?.length ?? 0) > 0 && game.choiceOptions!.map((c) => (
@@ -386,14 +395,9 @@ export function NewMatchScreen({ game, onBack, onStart, onInvite }: {
       </main>
       <footer className="bottom">
         {setupProblem && <p className="error bottom-info">{setupProblem}</p>}
-        {sharingConfigured ? (
-          <div className="buttons">
-            <button className="btn outline" disabled={duplicates || badNumber || !!setupProblem} onClick={invite}>Inviter</button>
-            <button className="btn" disabled={duplicates || badNumber || !!setupProblem} onClick={start}>Commencer</button>
-          </div>
-        ) : (
-          <button className="btn" disabled={duplicates || badNumber || !!setupProblem} onClick={start}>Commencer la partie</button>
-        )}
+        <button className="btn" disabled={duplicates || badNumber || !!setupProblem} onClick={start}>
+          {salonPlayers?.length ? "Lancer dans le salon" : "Commencer la partie"}
+        </button>
       </footer>
     </div>
   );
@@ -529,7 +533,7 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
               <div className="menu" onClick={() => setMenu(false)}>
                 <button disabled={match.rounds.length === 0} onClick={undo}>Annuler la dernière manche</button>
                 <button disabled={match.rounds.length === 0 || finished} onClick={() => onChange(finishMatch(match))}>Terminer la partie</button>
-                {onShare && <button onClick={onShare}>Partager cette partie seulement</button>}
+                {onShare && <button onClick={onShare}>Jouer cette partie dans le salon</button>}
                 <button onClick={() => setPickerOpen(true)}>Qui suis-je ?</button>
                 <button onClick={() => setConfirmDelete(true)}>Supprimer la partie</button>
               </div>
@@ -568,7 +572,7 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
         <div className="board-info">
         {sharing && (
           <p className="hint share-note">
-            Partage actif · code {sharing.code} · {sharing.viewers} appareil{sharing.viewers > 1 ? "s" : ""} connecté{sharing.viewers > 1 ? "s" : ""}
+            Salon {sharing.code} · {sharing.viewers} autre{sharing.viewers > 1 ? "s" : ""} connecté{sharing.viewers > 1 ? "s" : ""}
           </p>
         )}
         {status && <p className="status">{status}</p>}

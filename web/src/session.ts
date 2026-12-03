@@ -1,6 +1,6 @@
 // Partage de partie en direct : l'hôte publie la partie sous un code à 4 caractères, les invités la suivent
 // en lecture seule (Firebase Realtime Database, voir backend.ts et docs/firebase.md).
-import type { StoredMatch } from "./core";
+import { JOIN_REQUEST, type StoredMatch } from "./core";
 import { gameById } from "./games/registry";
 import { ClaimsGrace, CONNECTION_GRACE_MS } from "./claimsGrace";
 import { getBackend, type Backend, type Claim, type ClaimData } from "./backend";
@@ -62,12 +62,39 @@ export function validateReceived(data: unknown): StoredMatch | null {
   }
 }
 
-const wrap = (match: StoredMatch) => JSON.stringify(match);
+// Le contenu d'une session est un « salon » : l'identifiant de l'hôte et, quand une partie est lancée, cette partie.
+// (Ancien format, une partie seule : toujours lu, comme un salon dont l'hôte est inconnu.)
+export const MAX_PSEUDO = 20;
 
-/** Contenu reçu → partie valide, ou `null`. */
-function parsePayload(payload: string): StoredMatch | null {
+export interface Member {
+  uid: string;
+  name: string;
+  host: boolean;
+  /** Cet appareil. */
+  you: boolean;
+}
+
+/** Membres du salon : les appareils connectés qui ont un pseudo. L'hôte en premier, puis par ordre alphabétique. */
+export function membersOf(claims: Claim[], hostUid: string, ownUid: string): Member[] {
+  return claims
+    .filter((c) => !!c.n)
+    .map((c) => ({ uid: c.uid, name: c.n as string, host: c.uid === hostUid, you: c.uid === ownUid }))
+    .sort((a, b) => Number(b.host) - Number(a.host) || a.name.localeCompare(b.name, "fr"));
+}
+
+export const salonPayload = (hostUid: string, match: StoredMatch | null) => JSON.stringify({ v: 1, type: "salon", host: hostUid, match });
+
+/** Contenu reçu → salon (hôte et partie en cours, éventuellement aucune), ou `null` s'il est illisible. */
+export function parseSalon(payload: string): { host: string; match: StoredMatch | null } | null {
   try {
-    return validateReceived({ v: 1, type: "snapshot", match: JSON.parse(payload) });
+    const o = JSON.parse(payload);
+    if (o && o.v === 1 && o.type === "salon" && typeof o.host === "string") {
+      if (o.match === null || o.match === undefined) return { host: o.host, match: null };
+      const match = validateReceived({ v: 1, type: "snapshot", match: o.match });
+      return match ? { host: o.host, match } : null;
+    }
+    const legacy = validateReceived({ v: 1, type: "snapshot", match: o });
+    return legacy ? { host: "", match: legacy } : null;
   } catch {
     return null;
   }
@@ -87,6 +114,10 @@ export interface HostInfo {
   viewers: number;
   /** Joueurs actuellement connectés. */
   online: string[];
+  /** Personnes du salon (appareils connectés avec un pseudo). */
+  members: Member[];
+  /** Partie lancée dans le salon (`null` : aucune). */
+  matchId: string | null;
   /** Signatures de tous les appareils connectés (changements de nom demandés inclus). */
   claims: Claim[];
 }
@@ -95,7 +126,7 @@ export interface HostInfo {
 export class HostSession {
   code: string;
   private backend: Backend | null = null;
-  private latest: StoredMatch;
+  private latest: StoredMatch | null;
   private stopped = false;
   private claims: Claim[] = [];
   private grace = new ClaimsGrace();
@@ -108,13 +139,16 @@ export class HostSession {
   private onVisible = () => { if (document.visibilityState === "visible" && !this.stopped) void this.keepAwake(); };
 
   constructor(
-    match: StoredMatch,
+    match: StoredMatch | null,
     private onChange: (s: HostInfo) => void,
     /** Code à reprendre après une actualisation de la page (les invités restent connectés). */
     resumeCode?: string,
+    /** Pseudo de l'hôte dans le salon. */
+    private name = "",
   ) {
     this.code = resumeCode && normalizeCode(resumeCode) ? resumeCode : generateCode();
     this.latest = match;
+    if (name) this.identity = { p: JOIN_REQUEST, n: name };
     void this.keepAwake();
     document.addEventListener("visibilitychange", this.onVisible);
     void this.start();
@@ -127,6 +161,8 @@ export class HostSession {
       ownUid: this.ownUid,
       viewers: this.claims.filter((c) => c.uid !== this.ownUid).length,
       online: this.claims.filter((c) => c.p).map((c) => c.p),
+      members: membersOf(this.claims, this.ownUid, this.ownUid),
+      matchId: this.latest?.id ?? null,
       claims: this.claims,
     });
   }
@@ -144,11 +180,11 @@ export class HostSession {
       const backend = await getBackend();
       if (!backend) return this.emit("error");
       this.backend = backend;
+      this.ownUid = await backend.uid();
       for (let attempt = 0; attempt < 6; attempt++) {
-        const result = await withTimeout(backend.publish(this.code, wrap(this.latest)), 15000);
+        const result = await withTimeout(backend.publish(this.code, salonPayload(this.ownUid, this.latest)), 15000);
         if (this.stopped) return void backend.remove(this.code).catch(() => {});
         if (result === "ok") {
-          this.ownUid = await backend.uid();
           this.announcer = backend.announce(this.code);
           if (this.identity) this.announcer.set(this.identity);
           this.offClaims = backend.watchClaims(this.code, (claims) => {
@@ -171,14 +207,17 @@ export class HostSession {
 
   /** L'hôte dit quel joueur il est (`""` = aucun) : il apparaît alors comme connecté. */
   claim(data: ClaimData) {
-    this.identity = data;
-    this.announcer?.set(data);
+    if (data.n) this.name = data.n;
+    this.identity = { ...data, n: data.n ?? (this.name || undefined) };
+    this.announcer?.set(this.identity);
   }
 
-  update(match: StoredMatch) {
+  /** Lance (ou met à jour) la partie du salon ; `null` : plus de partie. */
+  update(match: StoredMatch | null) {
     this.latest = match;
     // Hors connexion, l'envoi est mis en attente et part au retour du réseau.
-    void this.backend?.publish(this.code, wrap(match)).catch(() => {});
+    void this.backend?.publish(this.code, salonPayload(this.ownUid, match)).catch(() => {});
+    this.emit("sharing");
   }
 
   stop() {
@@ -198,7 +237,7 @@ export type JoinState =
   | { kind: "idle" }
   | { kind: "connecting" }
   | { kind: "failed"; reason: FailReason }
-  | { kind: "live"; match: StoredMatch; connected: boolean; ended: boolean; online: string[]; claims: Claim[]; myUid: string };
+  | { kind: "live"; match: StoredMatch | null; hostUid: string; members: Member[]; connected: boolean; ended: boolean; online: string[]; claims: Claim[]; myUid: string };
 
 const FIRST_ANSWER_MS = 20000;
 
@@ -207,6 +246,8 @@ export class SpectatorSession {
   private stopFns: (() => void)[] = [];
   private stopped = false;
   private match: StoredMatch | null = null;
+  private opened = false;
+  private hostUid = "";
   private connected = true;
   private ended = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -219,7 +260,8 @@ export class SpectatorSession {
   private downTimer: ReturnType<typeof setTimeout> | undefined;
   private myUid = "";
 
-  constructor(private code: string, private onChange: (s: JoinState) => void) {
+  constructor(private code: string, private onChange: (s: JoinState) => void, private name = "") {
+    if (name) this.identity = { p: JOIN_REQUEST, n: name };
     onChange({ kind: "connecting" });
     void this.start();
   }
@@ -231,14 +273,19 @@ export class SpectatorSession {
   }
 
   private emitLive() {
-    if (this.match) this.onChange({ kind: "live", match: this.match, connected: this.connected, ended: this.ended, online: this.online, claims: this.claims, myUid: this.myUid });
+    if (this.opened) {
+      this.onChange({
+        kind: "live", match: this.match, hostUid: this.hostUid, members: membersOf(this.claims, this.hostUid, this.myUid),
+        connected: this.connected, ended: this.ended, online: this.online, claims: this.claims, myUid: this.myUid,
+      });
+    }
   }
 
   private async start() {
     const backend = await getBackend().catch(() => null);
     if (this.stopped) return;
     if (!backend) return this.fail("unreachable");
-    this.timer = setTimeout(() => { if (!this.match) this.fail("unreachable"); }, FIRST_ANSWER_MS);
+    this.timer = setTimeout(() => { if (!this.opened) this.fail("unreachable"); }, FIRST_ANSWER_MS);
     this.stopFns.push(
       backend.watch(
         this.code,
@@ -246,13 +293,15 @@ export class SpectatorSession {
           if (this.stopped) return;
           clearTimeout(this.timer);
           if (!r.exists) {
-            if (!this.match) return this.fail("unknown");
-            this.ended = true; // l'hôte a arrêté le partage ; on garde la dernière version
+            if (!this.opened) return this.fail("unknown");
+            this.ended = true; // l'hôte a fermé le salon ; on garde la dernière version
             return this.emitLive();
           }
-          const match = parsePayload(r.payload);
-          if (!match) return this.match ? undefined : this.fail("invalid");
-          this.match = match;
+          const salon = parseSalon(r.payload);
+          if (!salon) return this.opened ? undefined : this.fail("invalid");
+          this.match = salon.match;
+          this.hostUid = salon.host;
+          this.opened = true;
           this.ended = false;
           if (!this.announcer) {
             void backend.uid().then((u) => { this.myUid = u; this.emitLive(); });
@@ -288,8 +337,9 @@ export class SpectatorSession {
 
   /** Cet appareil dit quel joueur il est (`""` = regarde seulement) et, éventuellement, son nouveau nom. */
   claim(data: ClaimData) {
-    this.identity = data;
-    this.announcer?.set(data);
+    if (data.n) this.name = data.n;
+    this.identity = { ...data, n: data.n ?? (this.name || undefined) };
+    this.announcer?.set(this.identity);
   }
 
   stop() {
