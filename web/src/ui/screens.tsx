@@ -76,6 +76,9 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
   const online = useOnline();
   const betaOn = useBetaMode();
   const tap = useMemo(() => makeTapCounter(), []);
+  /** Invité d'un salon : il ne peut pas lancer de partie, seulement voir les jeux et leurs règles. */
+  const guestOnly = online.guest.kind === "live" && !online.guest.ended;
+  const [rulesFor, setRulesFor] = useState<string | null>(null);
   // Les parties terminées vont dans l'historique ; l'accueil ne montre que celles en cours.
   const ongoing = matches.filter((m) => !isFinished(m));
   const finishedCount = matches.length - ongoing.length;
@@ -116,14 +119,15 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
             <span aria-hidden="true">📜</span> Historique · {finishedCount} partie{finishedCount > 1 ? "s" : ""} terminée{finishedCount > 1 ? "s" : ""}
           </button>
         )}
-        <Section title="Nouvelle partie">
+        <Section title={guestOnly ? "Les jeux" : "Nouvelle partie"}>
+          {guestOnly && <p className="hint">Seul l'hôte du salon peut lancer une partie. Touche un jeu pour voir ses règles.</p>}
           <div className="games">
             {GAMES.filter((g) => !g.beta || betaOn).map((g) => {
               const bg = gameImage(g.id, "bg");
               const logo = gameImage(g.id, "logo");
               return (
                 <button
-                  key={g.id} className={`card game ${bg ? "has-bg" : ""} ${g.assistant && assistant ? "assist-on" : ""}`} data-game={g.id} onClick={() => onNew(g)}
+                  key={g.id} className={`card game ${bg ? "has-bg" : ""} ${g.assistant && assistant ? "assist-on" : ""}`} data-game={g.id} onClick={() => (guestOnly ? setRulesFor(g.id) : onNew(g))}
                   style={bg ? ({ "--bg-url": `url("${bg}")` } as React.CSSProperties) : undefined}
                 >
                   <span className="box-frame" aria-hidden="true" />
@@ -168,6 +172,7 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
         <span>{COPYRIGHT} · {CREDIT_SHORT}</span>
         <span>Sans pub, sans pistage</span>
       </footer>
+      {rulesFor && <RulesSheet gameId={rulesFor} onClose={() => setRulesFor(null)} />}
       {changelogOpen && <ChangelogSheet onClose={() => setChangelogOpen(false)} />}
       {privacyOpen && <PrivacySheet onClose={() => setPrivacyOpen(false)} />}
       {toDelete && (
