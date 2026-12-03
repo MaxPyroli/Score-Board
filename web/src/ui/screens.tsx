@@ -5,7 +5,8 @@ import { sharingConfigured } from "../backend";
 import { GAMES, type GameDefinition, type Values } from "../games/registry";
 import { forgetGroup, loadGroups, newId, rememberGroup } from "../store";
 import { Meeple } from "./Meeple";
-import { Crown, MoreIcon, ShareIcon } from "./PlusMinus";
+import { Crown, MoreIcon } from "./PlusMinus";
+import { OnlineButton, OnlineIcon, OnlineMenu } from "./online";
 import { ChangelogSheet } from "./ChangelogSheet";
 import { PrivacySheet } from "./PrivacySheet";
 import { makeTapCounter, setBetaMode, useBetaMode } from "../betaMode";
@@ -69,6 +70,8 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onJoin, onHistory
   const [toDelete, setToDelete] = useState<StoredMatch | null>(null);
   const [changelogOpen, setChangelogOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [onlineOpen, setOnlineOpen] = useState(false);
+  const [pickGame, setPickGame] = useState(false);
   const assistant = useAssistant();
   const betaOn = useBetaMode();
   const tap = useMemo(() => makeTapCounter(), []);
@@ -77,7 +80,7 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onJoin, onHistory
   const finishedCount = matches.length - ongoing.length;
   return (
     <div className="screen">
-      <TopBar title={<><Meeple />Score Board</>} actions={<button className="btn outline small" onClick={onJoin}>Rejoindre</button>} />
+      <TopBar title={<><Meeple />Score Board</>} actions={<OnlineButton onClick={() => setOnlineOpen(true)} />} />
       <main className="content">
         {ongoing.length > 0 && (
         <Section title="Parties en cours">
@@ -154,6 +157,26 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onJoin, onHistory
         <span>{COPYRIGHT} · {CREDIT_SHORT}</span>
         <span>Sans pub, sans pistage</span>
       </footer>
+      {onlineOpen && (
+        <OnlineMenu
+          host={null} hostLabel="Choisis un jeu, puis invite les autres joueurs avec un code ou un QR code."
+          onHost={() => { setOnlineOpen(false); setPickGame(true); }}
+          onJoin={() => { setOnlineOpen(false); onJoin(); }}
+          onStop={() => {}} onClose={() => setOnlineOpen(false)}
+        />
+      )}
+      {pickGame && (
+        <Dialog title="Héberger : quel jeu ?" onClose={() => setPickGame(false)}>
+          <div className="online-choices">
+            {GAMES.filter((g) => !g.beta || betaOn).map((g) => (
+              <button key={g.id} className="card choice online-choice" onClick={() => { setPickGame(false); onNew(g); }}>
+                <strong>{g.displayName}</strong>
+              </button>
+            ))}
+          </div>
+          <div className="buttons"><button className="btn outline" onClick={() => setPickGame(false)}>Annuler</button></div>
+        </Dialog>
+      )}
       {changelogOpen && <ChangelogSheet onClose={() => setChangelogOpen(false)} />}
       {privacyOpen && <PrivacySheet onClose={() => setPrivacyOpen(false)} />}
       {toDelete && (
@@ -336,7 +359,7 @@ export function NewMatchScreen({ game, onBack, onStart, onInvite }: {
             ))}
           </div>
           {duplicates && <p className="error">Deux joueurs ont le même nom.</p>}
-          {sharingConfigured && <p className="hint">Chacun veut jouer sur son téléphone ? Touche « Inviter » : tu partages un code et chaque invité tape son pseudo lui-même.</p>}
+          {sharingConfigured && <p className="hint">Chacun veut jouer sur son téléphone ? Touche « Héberger » : tu partages un code et chaque invité tape son pseudo lui-même.</p>}
         </Section>
         {game.setup && <game.setup.Component values={values} setMany={(patch) => setValues((prev) => ({ ...prev, ...patch }))} players={count} />}
         {(game.choiceOptions?.length ?? 0) > 0 && game.choiceOptions!.map((c) => (
@@ -385,7 +408,7 @@ export function NewMatchScreen({ game, onBack, onStart, onInvite }: {
         {setupProblem && <p className="error bottom-info">{setupProblem}</p>}
         {sharingConfigured ? (
           <div className="buttons">
-            <button className="btn outline" disabled={duplicates || badNumber || !!setupProblem} onClick={invite}>Inviter</button>
+            <button className="btn outline" disabled={duplicates || badNumber || !!setupProblem} onClick={invite}><OnlineIcon /> Héberger</button>
             <button className="btn" disabled={duplicates || badNumber || !!setupProblem} onClick={start}>Commencer</button>
           </div>
         ) : (
@@ -518,7 +541,7 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
           <>
             <RulesButton onClick={() => setRulesOpen(true)} />
             {readOnly ? null : <>
-            {onShare && <button className="icon round plain" aria-label="Partager la partie" onClick={onShare}><ShareIcon /></button>}
+            {onShare && <OnlineButton active={!!sharing} onClick={onShare} />}
           <div className="menu-wrap">
             <button className="icon round plain" aria-label="Plus d'actions" onClick={() => setMenu((v) => !v)}><MoreIcon /></button>
             {menu && (
