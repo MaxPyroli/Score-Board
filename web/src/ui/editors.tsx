@@ -692,12 +692,22 @@ function Flip7Players({ match, roundIndex, onResult }: { match: StoredMatch; rou
           const e = entries[p.id] ?? emptyFlip7Entry();
           const sc = scores[p.id] ?? 0;
           const done = touched.includes(p.id);
+          const toggleBust = () => {
+            setEntries((all) => ({ ...all, [p.id]: { ...(all[p.id] ?? emptyFlip7Entry()), busted: !(all[p.id] ?? emptyFlip7Entry()).busted, manual: null } }));
+            setTouched((t) => (t.includes(p.id) ? t : [...t, p.id]));
+          };
           return (
-            <button key={p.id} type="button" className={`f7-player ${done ? "done" : ""} ${done && sc > 0 && sc === leaderScore ? "best" : ""}`} onClick={() => setEditing(p.id)}>
-              <span className="f7-name">{p.name}</span>
-              <span className="f7-hand">{done ? <HandPreview entry={e} /> : <span className="hint">Toucher pour compter</span>}</span>
-              <span className="token">{plain(sc)}</span>
-            </button>
+            <div key={p.id} className={`f7-player ${done ? "done" : ""} ${e.busted ? "bust" : ""} ${done && sc > 0 && sc === leaderScore ? "best" : ""}`}>
+              <button type="button" className="f7-open" onClick={() => setEditing(p.id)}>
+                <span className="f7-name">{p.name}</span>
+                <span className="f7-hand">{done ? <HandPreview entry={e} /> : <span className="hint">Compter les cartes</span>}</span>
+                <span className="token">{plain(sc)}</span>
+              </button>
+              <button
+                type="button" className={`chip f7-bustbtn ${e.busted ? "on" : ""}`} aria-pressed={e.busted}
+                aria-label={e.busted ? `${p.name} a sauté : annuler` : `${p.name} a sauté`} title="A sauté (0 point)" onClick={toggleBust}
+              >💥</button>
+            </div>
           );
         })}
       </div>
