@@ -83,13 +83,17 @@ const FAIL_TEXT = {
   invalid: "Les données reçues sont illisibles (versions de l'appli différentes ?). Recharge la page.",
 } as const;
 
-export function JoinScreen({ state, onJoin, onBack, initialCode }: {
+export function JoinScreen({ state, onJoin, onBack, initialCode, initialPseudo, note }: {
   state: JoinState;
-  onJoin(code: string): void;
+  onJoin(code: string, pseudo: string): void;
   onBack(): void;
   initialCode?: string;
+  initialPseudo?: string;
+  /** Message à afficher (ex. pseudo manquant). */
+  note?: string | null;
 }) {
   const [text, setText] = useState(initialCode ?? "");
+  const [pseudo, setPseudo] = useState(initialPseudo ?? "");
   const [scanning, setScanning] = useState(false);
   const code = normalizeCode(text);
   const busy = state.kind === "connecting";
@@ -97,26 +101,31 @@ export function JoinScreen({ state, onJoin, onBack, initialCode }: {
     <div className="screen">
       <header className="topbar">
         <button className="icon round back" aria-label="Retour" onClick={onBack}><BackArrow /></button>
-        <h1>Rejoindre une partie</h1>
+        <h1>Rejoindre un salon</h1>
       </header>
       <main className="content">
         <p className="hint">Scanne le QR code de l'hôte, ou saisis le code à {CODE_LENGTH} caractères affiché sur son téléphone.</p>
+        <input
+          className="field wide" autoComplete="off" maxLength={20} placeholder="Ton pseudo" aria-label="Ton pseudo"
+          value={pseudo} onChange={(e) => setPseudo(e.target.value)}
+        />
         <button className="btn outline full" disabled={!sharingConfigured || busy} onClick={() => setScanning(true)}>
           <span aria-hidden="true">📷</span> Scanner le QR code
         </button>
         <p className="hint center">ou saisis le code à la main :</p>
         <input
-          className="field wide code-input" autoFocus autoCapitalize="characters" autoComplete="off" spellCheck={false}
+          className="field wide code-input" autoCapitalize="characters" autoComplete="off" spellCheck={false}
           maxLength={CODE_LENGTH + 1} placeholder="K7F2" aria-label="Code de la partie"
           value={text} onChange={(e) => setText(e.target.value.toUpperCase())}
         />
         {state.kind === "failed" && <p className="error">{FAIL_TEXT[state.reason]}</p>}
+        {note && <p className="error">{note}</p>}
         {!sharingConfigured && <p className="error">Le partage en direct n'est pas encore activé sur ce site.</p>}
-        <button className="btn full" disabled={!code || busy || !sharingConfigured} onClick={() => code && onJoin(code)}>
+        <button className="btn full" disabled={!code || busy || !sharingConfigured} onClick={() => code && onJoin(code, pseudo)}>
           {busy ? "Connexion…" : "Rejoindre"}
         </button>
       </main>
-      {scanning && <QrScanner onClose={() => setScanning(false)} onCode={(c) => { setScanning(false); setText(c); onJoin(c); }} />}
+      {scanning && <QrScanner onClose={() => setScanning(false)} onCode={(c) => { setScanning(false); setText(c); onJoin(c, pseudo); }} />}
     </div>
   );
 }
