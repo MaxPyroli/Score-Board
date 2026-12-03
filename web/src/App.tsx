@@ -8,8 +8,10 @@ import { loadResume, patchResume } from "./resume";
 import { clearDrafts, draftScope } from "./draftState";
 import { UpdateBanner, useAppUpdate } from "./pwa";
 import { HistoryScreen, HomeScreen, MatchScreen, NewMatchScreen } from "./ui/screens";
-import { JoinScreen } from "./ui/share";
-import { OnlineMenu } from "./ui/online";
+import { JoinScreen, ShareDialog } from "./ui/share";
+import { OnlineProvider, useOnline } from "./ui/OnlineProvider";
+import { probe, cleanPseudo } from "./salon";
+import { loadPseudo } from "./pseudo";
 import { GuestLobby, LobbyScreen } from "./ui/lobby";
 import { rememberGroup } from "./store";
 import type { ClaimData } from "./backend";
@@ -68,6 +70,8 @@ function useNav(initial?: Screen) {
 }
 
 /** Écrans de l'appli. `onIdle` : vrai à l'accueil (aucune saisie en cours). */
+const OPEN_JOIN = "scoreboard:openJoin";
+
 function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
   const { matches, save, remove } = useMatches();
   // Écran à rouvrir après une actualisation (calculé une seule fois, au démarrage).
@@ -166,6 +170,27 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
     spectatorRef.current = new SpectatorSession(code, setJoin);
     patchResume({ joined: { code } });
   };
+  const online = useOnline();
+  const [joinNote, setJoinNote] = useState<string | null>(null);
+  /** Code saisi ou scanné : un salon (on le rejoint avec son pseudo) ou, comme avant, une partie partagée. */
+  const joinAny = async (code: string, pseudo: string) => {
+    setJoinNote(null);
+    setJoin({ kind: "connecting" });
+    const kind = await probe(code);
+    if (kind === "salon") {
+      const name = cleanPseudo(pseudo);
+      if (!name) { setJoin({ kind: "idle" }); setJoinNote("Tape ton pseudo pour rejoindre ce salon."); return; }
+      setJoin({ kind: "idle" });
+      online.joinSalon(code, name);
+      nav.back();
+    } else if (kind === "match") startJoin(code);
+    else setJoin({ kind: "failed", reason: kind });
+  };
+  useEffect(() => {
+    const open = () => nav.push({ kind: "join" });
+    window.addEventListener(OPEN_JOIN, open);
+    return () => window.removeEventListener(OPEN_JOIN, open);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const leaveJoin = useCallback(() => {
     spectatorRef.current?.stop();
     spectatorRef.current = null;
@@ -190,7 +215,7 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
     history.replaceState(history.state, "", location.pathname + location.search);
     setInitialCode(code);
     nav.push({ kind: "join" });
-    startJoin(code);
+    void joinAny(code, loadPseudo());
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const hashHandled = useRef(false);
   useEffect(() => {
@@ -213,7 +238,6 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
         onNew={(g) => nav.push({ kind: "new", gameId: g.id })}
         onOpen={(m) => nav.push({ kind: "match", matchId: m.id })}
         onDelete={(m) => { if (host?.matchId === m.id) stopSharing(); remove(m.id); }}
-        onJoin={() => nav.push({ kind: "join" })}
         onHistory={() => nav.push({ kind: "history" })}
       />
     );
@@ -251,7 +275,7 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
             : !live.connected && <p className="note-lost">Connexion perdue : reconnexion automatique dès que la connexion revient.</p>}
         />
       );
-    return <JoinScreen state={join} onJoin={startJoin} onBack={nav.back} initialCode={initialCode} />;
+    return <JoinScreen state={join} onJoin={(code, pseudo) => void joinAny(code, pseudo)} onBack={nav.back} initialCode={initialCode} initialPseudo={loadPseudo()} note={joinNote} />;
   }
 
   if (screen.kind === "new") {
@@ -263,7 +287,6 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
         onBack={nav.back}
         onStart={(m) => { save(m); nav.replace({ kind: "match", matchId: m.id }); }}
         onInvite={(m) => { save(m); nav.replace({ kind: "match", matchId: m.id }); startSharing(m.id, undefined, m); }}
-        onJoin={() => nav.push({ kind: "join" })}
       />
     );
   }
@@ -324,11 +347,9 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
           })}
       />
       {shareOpen && (
-        <OnlineMenu
+        <ShareDialog
           host={host?.matchId === match.id ? host : null}
-          hostLabel="Les autres suivent la partie et saisissent leurs scores depuis leur téléphone."
-          onHost={() => startSharing(match.id)}
-          onJoin={() => { setShareOpen(false); nav.push({ kind: "join" }); }}
+          onStart={() => startSharing(match.id)}
           onStop={() => { stopSharing(); setShareOpen(false); }}
           onClose={() => setShareOpen(false)}
         />
@@ -370,9 +391,9 @@ function Missing({ onBack }: { onBack(): void }) {
 export default function App() {
   const update = useAppUpdate();
   return (
-    <>
+    <OnlineProvider onJoinScreen={() => window.dispatchEvent(new Event(OPEN_JOIN))}>
       <Screens onIdle={update.setIdle} />
       {update.ready && !update.applying && <UpdateBanner onApply={update.apply} />}
-    </>
+    </OnlineProvider>
   );
 }

@@ -3,7 +3,7 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
-- Partie en ligne : un seul bouton (symbole de connexion) à l'accueil et dans la partie, avec un menu unique « Héberger une partie » / « Rejoindre une partie ». En hébergeant : code, QR code, copie du lien, appareils connectés, arrêt.
+- Salon : un bouton de connexion (ondes) à l'accueil et dans la partie. On crée un salon (code, QR code, lien à copier) ou on en rejoint un avec un pseudo ; tout le monde voit qui est connecté. Étape suivante : lancer un jeu depuis le salon.
 
 ## v0.020 · 3 déc. 2026
 - Flip 7 : nouvelles cartes dessinées, saisie de la manche directement sous les scores (une ligne par joueur, on touche pour compter ses cartes).

@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import QRCode from "qrcode";
 import { Dialog } from "./components";
-import { SharePanel } from "./share";
-import { joinUrl, type HostStatus } from "../session";
+import { MAX_PSEUDO, cleanPseudo, type Member, type SalonFail } from "../salon";
+import { joinUrl } from "../session";
 import { sharingConfigured } from "../backend";
 
-/** Symbole de connexion (ondes) : le même partout pour tout ce qui touche à la partie en ligne. */
+/** Symbole de connexion (ondes) : le même partout pour tout ce qui touche à la connexion entre appareils. */
 export function OnlineIcon() {
   return (
     <svg className="glyph" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">
@@ -14,81 +15,149 @@ export function OnlineIcon() {
   );
 }
 
-/** Bouton unique de la partie en ligne (accueil, création, partie) ; pastille verte quand on héberge. */
+/** Bouton du salon (accueil, création, partie) ; pastille verte quand on est dans un salon. */
 export function OnlineButton({ active, onClick }: { active?: boolean; onClick(): void }) {
   return (
-    <button className="icon round plain online-btn" aria-label={active ? "Partie en ligne (active)" : "Partie en ligne"} onClick={onClick}>
+    <button className="icon round plain online-btn" aria-label={active ? "Salon (connecté)" : "Connexion"} onClick={onClick}>
       <OnlineIcon />
       {active && <span className="online-dot" aria-hidden="true" />}
     </button>
   );
 }
 
-export interface OnlineHost { status: HostStatus; code: string; viewers: number }
+/** Ce que le menu affiche d'un salon. */
+export type SalonView =
+  | { kind: "none" }
+  | { kind: "pending"; role: "host" | "guest" }
+  | { kind: "failed"; role: "host" | "guest"; reason: SalonFail | "host" }
+  | { kind: "in"; role: "host" | "guest"; code: string; members: Member[]; connected: boolean; closed: boolean };
+
+const FAIL_TEXT: Record<SalonFail | "host", string> = {
+  unknown: "Code inconnu : vérifie le code, et que l'hôte garde son salon ouvert.",
+  unreachable: "Impossible de joindre le service de connexion. Vérifie ta connexion internet.",
+  invalid: "Ce code n'est pas celui d'un salon (versions de l'appli différentes ?).",
+  host: "Impossible d'ouvrir le salon. Vérifie ta connexion internet.",
+};
+
+function MemberList({ members }: { members: Member[] }) {
+  return (
+    <ul className="members" aria-label="Personnes connectées">
+      {members.map((m) => (
+        <li key={m.uid} className={m.you ? "you" : ""}>
+          <span className="online-dot inline" aria-hidden="true" />
+          <span className="name">{m.name}</span>
+          {m.host && <span className="tag">hôte</span>}
+          {m.you && <span className="tag">toi</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Invite({ code }: { code: string }) {
+  const [qr, setQr] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => { QRCode.toDataURL(joinUrl(code), { margin: 1, width: 200 }).then(setQr, () => setQr(null)); }, [code]);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(joinUrl(code)); setCopied(true); window.setTimeout(() => setCopied(false), 2000); } catch { /* sans importance */ }
+  };
+  return (
+    <div className="invite">
+      <p className="hint">Sur l'autre téléphone : le bouton de connexion, puis « Rejoindre un salon » avec ce code ou ce QR code.</p>
+      <div className="code">{code}</div>
+      {qr && <img className="qr" src={qr} alt={`QR code du salon ${code}`} width={200} height={200} />}
+      <button className="btn outline full" onClick={copy}>{copied ? "Lien copié ✓" : "Copier le lien"}</button>
+    </div>
+  );
+}
 
 /**
- * Menu unique de la partie en ligne, le même partout :
- * - hors ligne : « Héberger une partie » ou « Rejoindre une partie » ;
- * - en train d'héberger : code, QR code, lien à copier, appareils connectés, « Arrêter ».
+ * Menu unique de la connexion, le même partout :
+ * - pas de salon : « Créer un salon » ou « Rejoindre un salon » ;
+ * - hôte : code, QR code, lien à copier, personnes connectées, « Fermer le salon » ;
+ * - invité : personnes connectées, « Quitter le salon ».
  */
-export function OnlineMenu({ host, hostLabel, hostDisabled, onHost, onJoin, onStop, onClose }: {
-  /** Partage en cours pour la partie affichée, sinon `null`. */
-  host: OnlineHost | null;
-  /** Texte de l'explication sous « Héberger » (dépend de l'écran). */
-  hostLabel: string;
-  /** Si présent, « Héberger » est grisé et ce texte en explique la raison (ex. aucun jeu choisi). */
-  hostDisabled?: string;
-  onHost(): void;
+export function OnlineMenu({ salon, pseudo, onPseudo, onCreate, onJoin, onLeave, onRetry, onClose }: {
+  salon: SalonView;
+  pseudo: string;
+  onPseudo(v: string): void;
+  onCreate(name: string): void;
   onJoin(): void;
-  onStop(): void;
+  onLeave(): void;
+  onRetry(): void;
   onClose(): void;
 }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    if (!host) return;
-    try { await navigator.clipboard.writeText(joinUrl(host.code)); setCopied(true); window.setTimeout(() => setCopied(false), 2000); } catch { /* sans importance */ }
-  };
+  const [problem, setProblem] = useState<string | null>(null);
 
   if (!sharingConfigured)
     return (
-      <Dialog title="Partie en ligne" onClose={onClose}>
-        <p className="error">Le partage en direct n'est pas encore activé sur ce site.</p>
+      <Dialog title="Connexion" onClose={onClose}>
+        <p className="error">La connexion entre appareils n'est pas encore activée sur ce site.</p>
         <div className="buttons"><button className="btn outline" onClick={onClose}>Fermer</button></div>
       </Dialog>
     );
 
-  if (host && host.status === "error")
+  if (salon.kind === "pending")
     return (
-      <Dialog title="Partie en ligne" onClose={onClose}>
-        <p className="error">Impossible de joindre le service de partage. Vérifie ta connexion internet.</p>
-        <div className="buttons">
-          <button className="btn outline" onClick={onStop}>Arrêter</button>
-          <button className="btn" onClick={onHost}>Réessayer</button>
-        </div>
-      </Dialog>
-    );
-
-  if (host)
-    return (
-      <Dialog title="Partie en ligne" onClose={onClose}>
-        <SharePanel host={host} />
-        <button className="btn outline full" onClick={copy}>{copied ? "Lien copié ✓" : "Copier le lien"}</button>
+      <Dialog title="Salon" onClose={onClose}>
+        <p className="hint center">Connexion…</p>
         <div className="buttons">
           <button className="btn outline" onClick={onClose}>Fermer</button>
-          <button className="btn danger" onClick={onStop}>Arrêter</button>
+          <button className="btn danger" onClick={onLeave}>Annuler</button>
         </div>
       </Dialog>
     );
 
+  if (salon.kind === "failed")
+    return (
+      <Dialog title="Salon" onClose={onClose}>
+        <p className="error">{FAIL_TEXT[salon.reason]}</p>
+        <div className="buttons">
+          <button className="btn outline" onClick={onLeave}>Fermer</button>
+          {salon.role === "host" && <button className="btn" onClick={onRetry}>Réessayer</button>}
+        </div>
+      </Dialog>
+    );
+
+  if (salon.kind === "in")
+    return (
+      <Dialog title={salon.role === "host" ? "Ton salon" : `Salon ${salon.code}`} onClose={onClose}>
+        {salon.closed && <p className="note-lost">L'hôte a fermé le salon.</p>}
+        {!salon.closed && !salon.connected && <p className="note-lost">Connexion perdue : reconnexion automatique dès que la connexion revient.</p>}
+        {salon.role === "host" && <Invite code={salon.code} />}
+        <h3 className="members-title">Connectés · {salon.members.length}</h3>
+        <MemberList members={salon.members} />
+        <p className="hint">Bientôt : choisir un jeu sur l'accueil pour le lancer avec tout le monde.</p>
+        <div className="buttons">
+          <button className="btn outline" onClick={onClose}>Fermer</button>
+          <button className="btn danger" onClick={onLeave}>{salon.role === "host" ? "Fermer le salon" : "Quitter le salon"}</button>
+        </div>
+      </Dialog>
+    );
+
+  const create = () => {
+    const name = cleanPseudo(pseudo);
+    if (!name) return setProblem(`Tape d'abord ton pseudo (${MAX_PSEUDO} caractères au plus).`);
+    setProblem(null);
+    onCreate(name);
+  };
   return (
-    <Dialog title="Partie en ligne" onClose={onClose}>
+    <Dialog title="Connexion" onClose={onClose}>
+      <label className="pseudo-field">
+        <span className="hint">Ton pseudo</span>
+        <input
+          className="field wide" autoComplete="off" maxLength={MAX_PSEUDO} placeholder="Léa" aria-label="Ton pseudo"
+          value={pseudo} onChange={(e) => { onPseudo(e.target.value); setProblem(null); }}
+        />
+      </label>
+      {problem && <p className="error">{problem}</p>}
       <div className="online-choices">
-        <button className="card choice online-choice" disabled={!!hostDisabled} onClick={onHost}>
-          <strong>Héberger une partie</strong>
-          <span className="hint">{hostDisabled ?? hostLabel}</span>
+        <button className="card choice online-choice" onClick={create}>
+          <strong>Créer un salon</strong>
+          <span className="hint">Les autres te rejoignent avec un code ou un QR code, puis tu lances un jeu avec eux.</span>
         </button>
         <button className="card choice online-choice" onClick={onJoin}>
-          <strong>Rejoindre une partie</strong>
+          <strong>Rejoindre un salon</strong>
           <span className="hint">Scanner le QR code ou taper le code de l'hôte.</span>
         </button>
       </div>
