@@ -152,9 +152,11 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
     setJoinNote(null);
     online.joinSalon(code, name);
   };
+  const screenKind = useRef(screen.kind);
+  screenKind.current = screen.kind;
   useEffect(() => {
     const open = () => nav.push({ kind: "join" });
-    const joined = () => { if (nav.screen.kind === "join") nav.back(); };
+    const joined = () => { if (screenKind.current === "join") nav.back(); };
     window.addEventListener(OPEN_JOIN, open);
     window.addEventListener(JOINED_EVENT, joined);
     return () => { window.removeEventListener(OPEN_JOIN, open); window.removeEventListener(JOINED_EVENT, joined); };
