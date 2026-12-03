@@ -1,21 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { takenPlayers, tryBuildRound, type Entry } from "./guestEntry";
 import { useStickyEntries } from "./stickyEntries";
-import { SETTING_FINISHED, finishMatch, isLobby, lobbyJoin, JOIN_REQUEST, type StoredMatch, isFinished, matchWithRound, matchWithRoundReplaced, matchWithoutRound, renamePlayer } from "./core";
+import { SETTING_FINISHED, finishMatch, type StoredMatch, isFinished, matchWithRound, matchWithRoundReplaced, matchWithoutRound, renamePlayer } from "./core";
 import { gameById } from "./games/registry";
 import { newId, useMatches } from "./store";
 import { loadResume, patchResume } from "./resume";
 import { clearDrafts, draftScope } from "./draftState";
 import { UpdateBanner, useAppUpdate } from "./pwa";
 import { HistoryScreen, HomeScreen, MatchScreen, NewMatchScreen } from "./ui/screens";
-import { JoinScreen, ShareDialog } from "./ui/share";
-import { OnlineProvider, useOnline } from "./ui/OnlineProvider";
-import { probe, cleanPseudo } from "./salon";
+import { JoinScreen } from "./ui/share";
+import { JOINED_EVENT, OnlineProvider, useOnline } from "./ui/OnlineProvider";
+import { cleanPseudo } from "./salon";
 import { loadPseudo } from "./pseudo";
-import { GuestLobby, LobbyScreen } from "./ui/lobby";
-import { rememberGroup } from "./store";
-import type { ClaimData } from "./backend";
-import { codeFromHash, HostSession, SpectatorSession, type HostInfo, type JoinState } from "./session";
+import { presetMe } from "./me";
+import { codeFromHash } from "./session";
 
 type Screen =
   | { kind: "home" }
@@ -23,6 +21,8 @@ type Screen =
   | { kind: "match"; matchId: string }
   | { kind: "round"; matchId: string; index: number | null }
   | { kind: "join" }
+  /** Partie du salon suivie par un invité (lecture seule). */
+  | { kind: "live" }
   | { kind: "history" };
 
 /**
@@ -90,32 +90,18 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
   useEffect(() => onIdle(nav.screen.kind === "home"), [nav.screen.kind, onIdle]);
   const { screen } = nav;
 
-  // --- Partage (hôte) ---
-  const hostRef = useRef<HostSession | null>(null);
-  const [host, setHost] = useState<(HostInfo & { matchId: string }) | null>(null);
-  const [shareOpen, setShareOpen] = useState(false);
-  // Joueur que l'hôte dit être : gardé ici car il peut être annoncé avant que le partage (re)démarre.
-  const hostClaim = useRef<{ matchId: string; data: ClaimData } | null>(null);
-  const startSharing = (matchId: string, resumeCode?: string, created?: StoredMatch) => {
-    const m = created ?? matches.find((x) => x.id === matchId);
-    if (!m) return;
-    hostRef.current?.stop();
-    hostRef.current = new HostSession(m, (st) => {
-      setHost({ matchId, ...st });
-      if (st.status === "sharing") patchResume({ hosting: { matchId, code: st.code } });
-    }, resumeCode);
-    const c = hostClaim.current;
-    if (c && c.matchId === matchId) hostRef.current.claim(c.data);
-  };
-  const stopSharing = () => { hostRef.current?.stop(); hostRef.current = null; setHost(null); patchResume({ hosting: undefined }); };
-  // Chaque modification de la partie partagée est renvoyée aux spectateurs ; partie supprimée = partage arrêté.
+  // --- Salon : hôte ---
+  const online = useOnline();
+  const salonHost = online.host && online.host.status === "sharing" ? online.host : null;
+  /** Même forme que l'ancien partage d'une partie : partie lancée dans le salon, code, appareils et saisies des invités. */
+  const host = salonHost && salonHost.matchId ? { ...salonHost, matchId: salonHost.matchId } : null;
+  const stopSharing = () => online.publish(null);
+  // Chaque modification de la partie lancée dans le salon est renvoyée aux invités ; partie supprimée = plus de partie.
   useEffect(() => {
     if (!host) return;
     const m = matches.find((x) => x.id === host.matchId);
-    if (m) hostRef.current?.update(m);
-    else stopSharing();
+    online.publish(m ?? null);
   }, [matches]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => hostRef.current?.stop(), []);
   // Saisies tapées par l'hôte pour des joueurs sans l'appli (valables pour une seule manche).
   const [hostEntries, setHostEntries] = useState<{ matchId: string; round: number; entries: Record<string, Entry> } | null>(null);
   const addedRound = useRef<string>("");
@@ -146,65 +132,44 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
     const original = matches.find((x) => x.id === host.matchId);
     if (!original) return;
     let current = original;
-    const game = gameById(original.moduleId);
     for (const c of host.claims) {
-      // Salle d'attente : un invité arrive avec son pseudo, l'hôte lui crée sa place.
-      if (c.p === JOIN_REQUEST && c.n && game && isLobby(current)) {
-        const joined = lobbyJoin(current, c.uid, c.n, game.maxPlayers);
-        if (joined) current = joined;
-        continue;
-      }
       const renamed = c.n && c.p ? renamePlayer(current, c.p, c.n) : null;
       if (renamed) current = renamed;
     }
     if (current !== original) save(current);
   }, [host?.claims]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // --- Rejoindre (spectateur) ---
-  const spectatorRef = useRef<SpectatorSession | null>(null);
-  const [join, setJoin] = useState<JoinState>({ kind: "idle" });
-  const liveEntries = useStickyEntries(join.kind === "live" ? join.claims : [], join.kind === "live" ? join.match : null);
+  // --- Salon : invité ---
+  const join = online.guest;
+  const live = join.kind === "live" ? join : null;
+  const liveEntries = useStickyEntries(live?.claims ?? [], live?.match ?? null);
   const [initialCode, setInitialCode] = useState<string | undefined>();
-  const startJoin = (code: string) => {
-    spectatorRef.current?.stop();
-    spectatorRef.current = new SpectatorSession(code, setJoin);
-    patchResume({ joined: { code } });
-  };
-  const online = useOnline();
   const [joinNote, setJoinNote] = useState<string | null>(null);
-  /** Code saisi ou scanné : un salon (on le rejoint avec son pseudo) ou, comme avant, une partie partagée. */
-  const joinAny = async (code: string, pseudo: string) => {
+  /** Code saisi ou scanné : on rejoint le salon avec son pseudo. */
+  const joinAny = (code: string, pseudo: string) => {
+    const name = cleanPseudo(pseudo);
+    if (!name) { setJoinNote("Tape ton pseudo pour rejoindre le salon."); return; }
     setJoinNote(null);
-    setJoin({ kind: "connecting" });
-    const kind = await probe(code);
-    if (kind === "salon") {
-      const name = cleanPseudo(pseudo);
-      if (!name) { setJoin({ kind: "idle" }); setJoinNote("Tape ton pseudo pour rejoindre ce salon."); return; }
-      setJoin({ kind: "idle" });
-      online.joinSalon(code, name);
-      nav.back();
-    } else if (kind === "match") startJoin(code);
-    else setJoin({ kind: "failed", reason: kind });
+    online.joinSalon(code, name);
   };
   useEffect(() => {
     const open = () => nav.push({ kind: "join" });
+    const joined = () => { if (nav.screen.kind === "join") nav.back(); };
     window.addEventListener(OPEN_JOIN, open);
-    return () => window.removeEventListener(OPEN_JOIN, open);
+    window.addEventListener(JOINED_EVENT, joined);
+    return () => { window.removeEventListener(OPEN_JOIN, open); window.removeEventListener(JOINED_EVENT, joined); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const leaveJoin = useCallback(() => {
-    spectatorRef.current?.stop();
-    spectatorRef.current = null;
-    setJoin({ kind: "idle" });
-    patchResume({ joined: undefined });
-  }, []);
-  useEffect(() => { if (screen.kind !== "join") leaveJoin(); }, [screen.kind, leaveJoin]);
+  // Dès que l'hôte lance une partie dans le salon, elle s'ouvre chez les invités.
+  const liveMatchId = live?.match?.id;
+  useEffect(() => { if (liveMatchId) nav.push({ kind: "live" }); }, [liveMatchId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (screen.kind === "live" && !liveMatchId) nav.back(); }, [screen.kind, liveMatchId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Mémorise l'écran courant pour le rouvrir après une actualisation.
   useEffect(() => {
     patchResume({
       view: screen.kind === "match" ? { kind: "match", matchId: screen.matchId }
         : screen.kind === "round" ? { kind: "round", matchId: screen.matchId, index: screen.index }
-        : screen.kind === "join" ? { kind: "join" } : undefined,
+        : undefined,
     });
   }, [screen]);
 
@@ -215,17 +180,19 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
     history.replaceState(history.state, "", location.pathname + location.search);
     setInitialCode(code);
     nav.push({ kind: "join" });
-    void joinAny(code, loadPseudo());
+    if (cleanPseudo(loadPseudo())) joinAny(code, loadPseudo());
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const hashHandled = useRef(false);
   useEffect(() => {
     if (!hashHandled.current) {
       hashHandled.current = true;
       openFromHash();
-      // Actualisation : on reprend la partie suivie (invité) ou le partage en cours (hôte).
-      if (!codeFromHash(location.hash) && boot.screen?.kind === "join" && boot.resume.joined) startJoin(boot.resume.joined.code);
-      const h = boot.resume.hosting;
-      if (h) startSharing(h.matchId, h.code);
+      // Actualisation : on retrouve son salon (l'hôte reprend le même code avec sa partie, les invités restent connectés).
+      const salon = boot.resume.salon;
+      if (salon && !codeFromHash(location.hash)) {
+        if (salon.role === "host") online.createSalon(salon.name, salon.matchId ? matches.find((m) => m.id === salon.matchId) ?? null : null, salon.code);
+        else online.joinSalon(salon.code, salon.name);
+      }
     }
     window.addEventListener("hashchange", openFromHash);
     return () => window.removeEventListener("hashchange", openFromHash);
@@ -239,6 +206,7 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
         onOpen={(m) => nav.push({ kind: "match", matchId: m.id })}
         onDelete={(m) => { if (host?.matchId === m.id) stopSharing(); remove(m.id); }}
         onHistory={() => nav.push({ kind: "history" })}
+        onOpenLive={liveMatchId ? () => nav.push({ kind: "live" }) : undefined}
       />
     );
 
@@ -252,30 +220,25 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
       />
     );
 
-  if (screen.kind === "join") {
-    const live = join.kind === "live" ? join : null;
-    const liveGame = live && gameById(live.match.moduleId);
-    if (live && liveGame && isLobby(live.match))
-      return (
-        <GuestLobby
-          match={live.match} game={liveGame} myUid={live.myUid} online={live.online} connected={live.connected} ended={live.ended}
-          onClaim={(d) => spectatorRef.current?.claim(d)} onBack={nav.back}
-        />
-      );
-    if (live && liveGame)
-      return (
-        <MatchScreen
-          match={live.match} game={liveGame} readOnly askWho title={`${liveGame.displayName} · lecture seule`}
-          online={live.online} onClaim={(d) => spectatorRef.current?.claim(d)} ended={live.ended}
-          entries={liveEntries}
-          taken={takenPlayers(live.claims, live.myUid)}
-          onBack={nav.back} onNewRound={() => {}} onEditRound={() => {}} onChange={() => {}} onDelete={() => {}}
-          note={live.ended
-            ? <p className="note-lost">L'hôte a arrêté le partage : voici la dernière version.</p>
-            : !live.connected && <p className="note-lost">Connexion perdue : reconnexion automatique dès que la connexion revient.</p>}
-        />
-      );
-    return <JoinScreen state={join} onJoin={(code, pseudo) => void joinAny(code, pseudo)} onBack={nav.back} initialCode={initialCode} initialPseudo={loadPseudo()} note={joinNote} />;
+  if (screen.kind === "join")
+    return <JoinScreen state={join} onJoin={(code, pseudo) => joinAny(code, pseudo)} onBack={nav.back} initialCode={initialCode} initialPseudo={loadPseudo()} note={joinNote} />;
+
+  if (screen.kind === "live") {
+    const liveGame = live?.match ? gameById(live.match.moduleId) : undefined;
+    if (!live || !live.match || !liveGame) return <Missing onBack={nav.back} />;
+    presetMe(live.match, online.pseudo); // le joueur qui porte mon pseudo est « moi » : pas de « Qui es-tu ? »
+    return (
+      <MatchScreen
+        match={live.match} game={liveGame} readOnly askWho title={liveGame.displayName}
+        online={live.online} onClaim={(d) => online.claimGuest(d)} ended={live.ended}
+        entries={liveEntries}
+        taken={takenPlayers(live.claims, live.myUid)}
+        onBack={nav.back} onNewRound={() => {}} onEditRound={() => {}} onChange={() => {}} onDelete={() => {}}
+        note={live.ended
+          ? <p className="note-lost">L'hôte a fermé le salon : voici la dernière version de la partie.</p>
+          : !live.connected && <p className="note-lost">Connexion perdue : reconnexion automatique dès que la connexion revient.</p>}
+      />
+    );
   }
 
   if (screen.kind === "new") {
@@ -285,8 +248,8 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
       <NewMatchScreen
         game={game}
         onBack={nav.back}
-        onStart={(m) => { save(m); nav.replace({ kind: "match", matchId: m.id }); }}
-        onInvite={(m) => { save(m); nav.replace({ kind: "match", matchId: m.id }); startSharing(m.id, undefined, m); }}
+        onStart={(m) => { save(m); nav.replace({ kind: "match", matchId: m.id }); if (online.host) online.publish(m); }}
+        salonPlayers={online.host ? online.members.map((x) => x.name) : undefined}
       />
     );
   }
@@ -294,20 +257,6 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
   const match = matches.find((m) => m.id === screen.matchId);
   const game = match && gameById(match.moduleId);
   if (!match || !game) return <Missing onBack={nav.back} />;
-
-  if (screen.kind === "match" && isLobby(match)) {
-    const hosting = host?.matchId === match.id ? host : null;
-    return (
-      <LobbyScreen
-        match={match} game={game} host={hosting} online={hosting?.status === "sharing" ? hosting.online : []}
-        onChange={save}
-        onStart={(m) => { rememberGroup(m.players.map((p) => p.name)); save(m); }}
-        onBack={nav.back}
-        onDelete={() => { nav.back(); if (hosting) stopSharing(); remove(match.id); }}
-        onRetry={() => startSharing(match.id)}
-      />
-    );
-  }
 
   if (screen.kind === "match")
     return (
@@ -329,10 +278,10 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
           nav.replace({ kind: "match", matchId: m.id });
         }}
         onDelete={() => { nav.back(); if (host?.matchId === match.id) stopSharing(); remove(match.id); }}
-        sharing={host?.matchId === match.id && host.status === "sharing" ? { code: host.code, viewers: host.viewers } : null}
-        onShare={() => setShareOpen(true)}
-        online={host?.matchId === match.id && host.status === "sharing" ? host.online : null}
-        onClaim={(d) => { hostClaim.current = { matchId: match.id, data: d }; hostRef.current?.claim(d); }}
+        sharing={host?.matchId === match.id ? { code: host.code, viewers: host.viewers } : null}
+        onShare={online.host && host?.matchId !== match.id ? () => online.publish(match) : undefined}
+        online={host?.matchId === match.id ? host.online : null}
+        onClaim={(d) => online.claimHost(d)}
         entries={(() => {
           const round = match.rounds.length;
           const mine = hostEntries && hostEntries.matchId === match.id && hostEntries.round === round ? hostEntries.entries : {};
@@ -346,14 +295,6 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
             return { matchId: match.id, round, entries: { ...base, ...added } };
           })}
       />
-      {shareOpen && (
-        <ShareDialog
-          host={host?.matchId === match.id ? host : null}
-          onStart={() => startSharing(match.id)}
-          onStop={() => { stopSharing(); setShareOpen(false); }}
-          onClose={() => setShareOpen(false)}
-        />
-      )}
       </>
     );
 

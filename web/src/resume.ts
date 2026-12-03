@@ -9,7 +9,7 @@ export interface Resume {
   /** Partage en cours côté hôte (le code est conservé pour que les invités restent connectés). */
   hosting?: { matchId: string; code: string };
   /** Salon en cours (hôte : le code est conservé pour que les invités restent connectés ; invité : salon rejoint). */
-  salon?: { role: "host" | "guest"; code: string; name: string };
+  salon?: { role: "host" | "guest"; code: string; name: string; matchId?: string };
   /** Partie suivie côté invité. */
   joined?: { code: string };
 }

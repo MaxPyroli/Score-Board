@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Dialog } from "./components";
-import { MAX_PSEUDO, cleanPseudo, type Member, type SalonFail } from "../salon";
+import { MAX_PSEUDO, cleanPseudo } from "../salon";
+import type { FailReason, Member } from "../session";
 import { joinUrl } from "../session";
 import { sharingConfigured } from "../backend";
 
@@ -29,10 +30,10 @@ export function OnlineButton({ active, onClick }: { active?: boolean; onClick():
 export type SalonView =
   | { kind: "none" }
   | { kind: "pending"; role: "host" | "guest" }
-  | { kind: "failed"; role: "host" | "guest"; reason: SalonFail | "host" }
+  | { kind: "failed"; role: "host" | "guest"; reason: FailReason | "host" }
   | { kind: "in"; role: "host" | "guest"; code: string; members: Member[]; connected: boolean; closed: boolean };
 
-const FAIL_TEXT: Record<SalonFail | "host", string> = {
+const FAIL_TEXT: Record<FailReason | "host", string> = {
   unknown: "Code inconnu : vérifie le code, et que l'hôte garde son salon ouvert.",
   unreachable: "Impossible de joindre le service de connexion. Vérifie ta connexion internet.",
   invalid: "Ce code n'est pas celui d'un salon (versions de l'appli différentes ?).",
@@ -121,7 +122,7 @@ export function OnlineMenu({ salon, pseudo, onPseudo, onCreate, onJoin, onLeave,
 
   if (salon.kind === "in")
     return (
-      <Dialog title={salon.role === "host" ? "Ton salon" : `Salon ${salon.code}`} onClose={onClose}>
+      <Dialog title={salon.role === "host" ? "Ton salon" : "Salon"} onClose={onClose}>
         {salon.closed && <p className="note-lost">L'hôte a fermé le salon.</p>}
         {!salon.closed && !salon.connected && <p className="note-lost">Connexion perdue : reconnexion automatique dès que la connexion revient.</p>}
         {salon.role === "host" && <Invite code={salon.code} />}
