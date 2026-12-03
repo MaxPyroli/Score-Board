@@ -33,3 +33,25 @@ export function flip7Score(h: Flip7Hand): Flip7Result {
 const toggled = <T,>(list: T[], v: T): T[] => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 export const withNumberToggled = (h: Flip7Hand, n: number): Flip7Hand => ({ ...h, numbers: toggled(h.numbers, n) });
 export const withBonusToggled = (h: Flip7Hand, n: number): Flip7Hand => ({ ...h, bonuses: toggled(h.bonuses, n) });
+
+/** Saisie d'un joueur : ses cartes, ou un total tapé à la main (ex. manche enregistrée avant l'aide au décompte). */
+export interface Flip7Entry {
+  hand: Flip7Hand;
+  busted: boolean;
+  manual: string | null;
+}
+export const emptyFlip7Entry = (): Flip7Entry => ({ hand: emptyFlip7Hand(), busted: false, manual: null });
+
+/** Points d'une saisie ; `null` si le total tapé à la main n'est pas un nombre. */
+export function entryScore(e: Flip7Entry): number | null {
+  if (e.busted) return 0;
+  if (e.manual !== null) {
+    if (e.manual.trim() === "") return 0;
+    const n = Number(e.manual.replace(",", "."));
+    return Number.isFinite(n) && n >= 0 ? n : null;
+  }
+  return flip7Score(e.hand).total;
+}
+
+/** Couleur d'une carte numérotée (teinte propre à chaque valeur, dessin maison). */
+export const numberHue = (n: number): number => [215, 350, 28, 48, 95, 150, 175, 195, 260, 300, 330, 12, 235][n] ?? 215;

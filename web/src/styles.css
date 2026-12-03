@@ -723,3 +723,54 @@ button:focus-visible, a:focus-visible, .chip:focus-visible, .btn:focus-visible {
 
 /* Tarot : blancs */
 .misere-row { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+
+/* ---- Flip 7 : cartes dessinées pour l'appli et saisie par joueur ---- */
+.f7-card {
+  --hue: 215; --c: hsl(var(--hue) 70% 46%); --c2: hsl(var(--hue) 72% 62%);
+  position: relative; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 74px; padding: 0;
+  border: 2.5px solid var(--ink); border-radius: 10px; color: #fff; font-weight: 900;
+  background: radial-gradient(circle at 50% 38%, var(--c2), var(--c) 75%);
+  box-shadow: 0 3px 0 var(--cast-small), inset 0 2px 0 rgba(255, 255, 255, .4), inset 0 -3px 0 rgba(0, 0, 0, .18);
+  transition: transform .25s cubic-bezier(.3, 1.9, .5, 1), box-shadow .2s, filter .2s, opacity .2s;
+}
+.f7-card .big { font-size: 1.7rem; text-shadow: 0 2px 0 rgba(0, 0, 0, .3); line-height: 1; }
+.f7-card .corner { position: absolute; top: 3px; left: 5px; font-size: .6rem; opacity: .9; text-shadow: 0 1px 0 rgba(0, 0, 0, .3); }
+.f7-card.bonus { --c: #d98a00; --c2: #ffd25a; color: #4a2b00; }
+.f7-card.double { --c: #7c3aed; --c2: #b08cff; }
+.f7-card.bonus .big, .f7-card.bonus .corner { text-shadow: none; }
+button.f7-card:not(.on) { filter: saturate(.6) brightness(1.05); opacity: .88; }
+button.f7-card.on { transform: translateY(-5px) rotate(-2deg); box-shadow: 0 8px 0 var(--cast-small), inset 0 2px 0 rgba(255, 255, 255, .4); }
+button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--cast-small); }
+.f7-card.mini { width: 26px; height: 38px; border-width: 2px; border-radius: 6px; box-shadow: 0 2px 0 var(--cast-small); }
+.f7-card.mini .big { font-size: .9rem; } .f7-card.mini .corner { display: none; }
+.f7-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 10px 6px; justify-items: center; padding: 8px 0 6px; }
+.f7-fan { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+.f7-fan .f7-card.mini:not(:first-child) { margin-left: -6px; }
+.f7-table { min-height: 74px; margin: 4px 0 6px; padding: 8px; border-radius: 14px; text-align: center; background: color-mix(in srgb, var(--primary) 16%, var(--surface)); border: 2px dashed color-mix(in srgb, var(--primary) 55%, transparent); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.f7-table.busted { filter: grayscale(.7); }
+.f7-table.flip7 { border-style: solid; border-color: #f2b84b; box-shadow: 0 0 16px rgba(255, 214, 102, .6); }
+.f7-progress { display: inline-flex; align-items: center; gap: 5px; }
+.f7-progress i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); background: transparent; }
+.f7-progress i.on { background: var(--primary); }
+.f7-progress small { margin-left: 6px; color: var(--muted, inherit); }
+.f7-banner { font-size: 1.1rem; }
+.f7-banner.gold { color: #8a5a00; background: linear-gradient(180deg, #ffe18a, #f2b84b); padding: 2px 14px; border-radius: 999px; border: 2px solid var(--ink); animation: f7-pop .5s cubic-bezier(.3, 1.9, .5, 1); }
+.f7-banner.bust { color: var(--ink); }
+@keyframes f7-pop { from { transform: scale(.6); } to { transform: scale(1); } }
+.f7-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.f7-total { text-align: center; margin: 8px 0; font-size: 1.05rem; } .f7-total strong { font-size: 1.8rem; }
+.f7-manual { display: block; }
+.f7-foot { position: sticky; bottom: -20px; margin: 0 -20px -20px; padding: 6px 20px 20px; background: var(--surface); border-top: 1px solid var(--outline); }
+.f7-players { display: flex; flex-direction: column; gap: 10px; }
+.f7-player {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; min-height: 58px; color: inherit;
+  background: var(--surface); border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--cast-small);
+  transition: transform .28s cubic-bezier(.3, 1.9, .5, 1), box-shadow .2s;
+}
+.f7-player:active { transform: translateY(4px); box-shadow: 0 0 0 var(--cast-small); }
+.f7-player.done { background: color-mix(in srgb, var(--primary) 9%, var(--surface)); }
+.f7-player.best { border-color: #d9a21f; box-shadow: 0 4px 0 #9a6a10, 0 0 12px rgba(255, 214, 102, .5); }
+.f7-name { font-weight: 700; min-width: 4.5em; max-width: 7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.f7-hand { flex: 1; min-width: 0; }
+.f7-bust { font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) { .f7-card, .f7-banner.gold { transition: none; animation: none; } }

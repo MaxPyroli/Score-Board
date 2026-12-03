@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
-import { draftScope, useDraft } from "../draftState";
-import { Chip, Chips, Dialog, PlayerGrid, RulesButton, Score, Section, Stepper, TopBar } from "./components";
+import { useEffect, useMemo, useState } from "react";
+import { clearDrafts, draftScope, useDraft } from "../draftState";
+import { Chip, Chips, PlayerGrid, RulesButton, Score, Section, Stepper, TopBar } from "./components";
 import { PlusMinus } from "./PlusMinus";
 import { WonderBadge, type WonderSymbol } from "./WonderIcons";
 import { RulesSheet } from "./RulesSheet";
@@ -21,9 +21,8 @@ import {
   buildWonders, draftFromSheet as wonderDraftFrom, emptyDraft as emptyWonderDraft, sevenWondersModule,
   type WonderDraft,
 } from "../games/sevenwonders";
-import {
-  emptyFlip7Hand, flip7Score, FLIP7_BONUSES, FLIP7_NUMBERS, FLIP7_SEVEN, FLIP7_SEVEN_BONUS, withBonusToggled, withNumberToggled, type Flip7Hand,
-} from "../games/flip7";
+import { emptyFlip7Entry, entryScore, type Flip7Entry } from "../games/flip7";
+import { Flip7Sheet, HandPreview } from "./Flip7Cards";
 import { FLIP7, buildFree, changesOf, emptyFreeDraft, freeDraftFrom, negateRound, winnerRound, type FreeDraft, type FreeRound } from "../games/counter";
 
 const title = (match: StoredMatch, index: number | null) =>
@@ -665,66 +664,91 @@ export function SevenWondersEditor(props: EditorProps) {
   );
 }
 
-/** Flip 7 : points de chaque joueur, avec une aide au décompte (cartes numérotées, bonus, ×2) qui remplit le score. */
-export function Flip7Editor(props: EditorProps) {
-  const { match, roundIndex, onSave } = props;
+/** Flip 7 : une carte par joueur (aperçu de ses cartes et de son score) ; on touche un joueur pour compter ses cartes. */
+function Flip7Players({ match, roundIndex, onResult }: { match: StoredMatch; roundIndex: number | null; onResult(raw: string | null, allSet: boolean): void }) {
   const module = FLIP7;
   const ids = match.players.map((p) => p.id);
   const nameOf = (id: string) => match.players.find((p) => p.id === id)?.name ?? id;
-  const [draft, setDraft] = useDraft<FreeDraft>(draftScope(match.id, roundIndex), "draft", () => {
+  const scope = draftScope(match.id, roundIndex);
+  const [entries, setEntries] = useDraft<Record<string, Flip7Entry>>(scope, "entries", () => {
     const existing = roundIndex !== null ? match.rounds[roundIndex] : undefined;
-    return existing === undefined ? emptyFreeDraft(ids) : freeDraftFrom(module.decodeRound(existing), ids);
+    const round = existing === undefined ? null : module.decodeRound(existing);
+    // Une manche déjà enregistrée n'a pas gardé les cartes : on repart du total.
+    return Object.fromEntries(ids.map((id) => [id, round ? { ...emptyFlip7Entry(), manual: String(round.points[id] ?? 0) } : emptyFlip7Entry()]));
   });
-  const [counting, setCounting] = useState<string | null>(null);
-  const [hand, setHand] = useState<Flip7Hand>(emptyFlip7Hand);
-  const built = useMemo(() => buildFree(draft, nameOf, false), [draft]); // eslint-disable-line react-hooks/exhaustive-deps
-  const setText = (id: string, v: string) => setDraft((d) => ({ ...d, texts: { ...d.texts, [id]: v } }));
-  const result = flip7Score(hand);
-  const open = (id: string) => { setHand(emptyFlip7Hand()); setCounting(id); };
+  const [editing, setEditing] = useState<string | null>(null);
+  const [touched, setTouched] = useDraft<string[]>(scope, "touched", () => (roundIndex !== null ? ids : []));
+  const scores = Object.fromEntries(ids.map((id) => [id, entryScore(entries[id] ?? emptyFlip7Entry())]));
+  const bad = ids.some((id) => scores[id] === null);
+  const raw = bad ? null : module.encodeRound({ points: Object.fromEntries(ids.map((id) => [id, scores[id] ?? 0])) });
+  const leaderScore = Math.max(0, ...ids.map((id) => scores[id] ?? 0));
+  const allSet = touched.length >= ids.length;
+  useEffect(() => onResult(raw, allSet)); // eslint-disable-line react-hooks/exhaustive-deps
 
+  return (
+    <>
+      <div className="f7-players">
+        {match.players.map((p) => {
+          const e = entries[p.id] ?? emptyFlip7Entry();
+          const sc = scores[p.id] ?? 0;
+          const done = touched.includes(p.id);
+          return (
+            <button key={p.id} type="button" className={`f7-player ${done ? "done" : ""} ${done && sc > 0 && sc === leaderScore ? "best" : ""}`} onClick={() => setEditing(p.id)}>
+              <span className="f7-name">{p.name}</span>
+              <span className="f7-hand">{done ? <HandPreview entry={e} /> : <span className="hint">Toucher pour compter</span>}</span>
+              <span className="token">{plain(sc)}</span>
+            </button>
+          );
+        })}
+      </div>
+      {editing && (
+        <Flip7Sheet
+          key={editing}
+          name={nameOf(editing)}
+          initial={entries[editing] ?? emptyFlip7Entry()}
+          onClose={() => setEditing(null)}
+          onSave={(e) => {
+            setEntries((all) => ({ ...all, [editing]: e }));
+            setTouched((t) => (t.includes(editing) ? t : [...t, editing]));
+            setEditing(null);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+/** Modification d'une manche existante (écran de saisie complet). */
+export function Flip7Editor(props: EditorProps) {
+  const { match, roundIndex, onSave } = props;
+  const [state, setState] = useState<{ raw: string | null; allSet: boolean }>({ raw: null, allSet: false });
   return (
     <Frame
       {...props}
-      canSave={!!built.round}
+      canSave={!!state.raw}
       rulesFocus="manche"
-      onValidate={() => built.round && onSave(module.encodeRound(built.round))}
-      footer={built.error ? <div className="error">{built.error}</div> : <div className="hint">Un champ vide compte 0 (joueur qui a sauté).</div>}
+      onValidate={() => state.raw && onSave(state.raw)}
+      footer={<div className="hint">{state.allSet ? "Tout le monde est renseigné." : "Les joueurs non renseignés comptent 0."}</div>}
     >
-      <Section title="Points de la manche">
-        <ScoreInputs
-          match={match} texts={draft.texts} negatives={draft.negatives} allowNegativeToggle={false}
-          onText={setText} onNegative={() => {}}
-          extra={(id) => (
-            <button type="button" className="chip" aria-label={`Compter les cartes de ${nameOf(id)}`} onClick={() => open(id)}>🃏</button>
-          )}
-        />
-        <p className="hint">Touche 🃏 pour compter les cartes d'un joueur : l'appli calcule ses points.</p>
+      <Section title="Cartes de la manche">
+        <Flip7Players match={match} roundIndex={roundIndex} onResult={(raw, allSet) => setState((s) => (s.raw === raw && s.allSet === allSet ? s : { raw, allSet }))} />
       </Section>
-      {counting && (
-        <Dialog title={`Cartes de ${nameOf(counting)}`} onClose={() => setCounting(null)}>
-          <p className="hint">Numéros devant lui (jamais deux fois le même) :</p>
-          <Chips>
-            {FLIP7_NUMBERS.map((n) => (
-              <Chip key={n} label={String(n)} selected={hand.numbers.includes(n)} onClick={() => setHand((h) => withNumberToggled(h, n))} />
-            ))}
-          </Chips>
-          <p className="hint">Cartes bonus :</p>
-          <Chips>
-            {FLIP7_BONUSES.map((n) => (
-              <Chip key={n} label={`+${n}`} selected={hand.bonuses.includes(n)} onClick={() => setHand((h) => withBonusToggled(h, n))} />
-            ))}
-            <Chip label="×2" selected={hand.doubled} onClick={() => setHand((h) => ({ ...h, doubled: !h.doubled }))} />
-          </Chips>
-          <p className="center">
-            <strong>{result.total} point{result.total > 1 ? "s" : ""}</strong>
-            {result.flip7 && ` · Flip 7 ! (${FLIP7_SEVEN} numéros, +${FLIP7_SEVEN_BONUS})`}
-          </p>
-          <div className="buttons">
-            <button className="btn outline" onClick={() => { setText(counting, "0"); setCounting(null); }}>A sauté (0)</button>
-            <button className="btn" onClick={() => { setText(counting, String(result.total)); setCounting(null); }}>Valider</button>
-          </div>
-        </Dialog>
-      )}
     </Frame>
+  );
+}
+
+/** Nouvelle manche, directement sous les scores sur l'écran de la partie. */
+export function Flip7Inline({ match, onAddRound }: { match: StoredMatch; onAddRound(raw: string): void }) {
+  const [state, setState] = useState<{ raw: string | null; allSet: boolean }>({ raw: null, allSet: false });
+  const scope = draftScope(match.id, null);
+  return (
+    <div className="card entry-card f7-inline" key={match.rounds.length}>
+      <strong>Manche {match.rounds.length + 1}</strong>
+      <Flip7Players match={match} roundIndex={null} onResult={(raw, allSet) => setState((s) => (s.raw === raw && s.allSet === allSet ? s : { raw, allSet }))} />
+      <button
+        className="btn full" disabled={!state.raw}
+        onClick={() => { if (!state.raw) return; clearDrafts(scope); onAddRound(state.raw); }}
+      >Valider la manche</button>
+    </div>
   );
 }

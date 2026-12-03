@@ -505,6 +505,7 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
   // Jeux qui n'ont qu'un décompte en fin de partie (pas de manches successives).
   const singleCount = game.id === "rail" || game.id === "sevenwonders";
   // Partage actif : les scores se saisissent dans le panneau « scores » (un seul bouton Valider), pas besoin du bouton « Nouvelle manche ».
+  const inline = !readOnly && !finished && !!game.InlineEntry && !(!readOnly && !!game.guestEntry?.(match) && !!sharing && !!onHostEntries);
   const hostEntryShown = !readOnly && !!game.guestEntry?.(match) && !!sharing && !finished && !!onHostEntries;
 
   return (
@@ -601,6 +602,9 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
             ))}
           </div>
         )}
+        {inline && game.InlineEntry && (
+          <game.InlineEntry match={match} onAddRound={(raw) => onChange(matchWithRound(match, raw))} />
+        )}
         {finished && !pending && hideFinal && (
           <div className="buttons">
             <button className="btn small" onClick={() => setHideFinal(false)}>Voir le résultat</button>
@@ -609,7 +613,7 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
         )}
 
         {match.rounds.length === 0 ? (
-          <p className="hint empty">{singleCount ? "Pas encore de décompte." : "Aucune manche pour l'instant."}{!readOnly && !hostEntryShown && <><br />Appuie sur « {singleCount ? "Décompte final" : "Nouvelle manche"} » pour commencer.</>}</p>
+          <p className="hint empty">{singleCount ? "Pas encore de décompte." : "Aucune manche pour l'instant."}{!readOnly && !hostEntryShown && !inline && <><br />Appuie sur « {singleCount ? "Décompte final" : "Nouvelle manche"} » pour commencer.</>}</p>
         ) : (
           <div className="list">
             {match.rounds.map((_, i) => match.rounds.length - 1 - i).map((index) => {
@@ -638,7 +642,7 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
         <div className="spacer big" />
       </main>
 
-      {!readOnly && !quickSteps && !hostEntryShown && (game.canAddRound?.(match) ?? true) && <button className="fab" onClick={onNewRound}>{singleCount ? "+ Décompte final" : "+ Nouvelle manche"}</button>}
+      {!readOnly && !quickSteps && !hostEntryShown && !inline && (game.canAddRound?.(match) ?? true) && <button className="fab" onClick={onNewRound}>{singleCount ? "+ Décompte final" : "+ Nouvelle manche"}</button>}
 
       {undone && (
         <div className="toast" role="status">
