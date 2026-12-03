@@ -13,7 +13,7 @@ import {
   negateRound, startOf, type CounterMode, type FreeRound,
 } from "./counter";
 import { SushiSetup } from "../ui/SushiSetup";
-import { CounterEditor, Flip7Editor, RailEditor, SevenWondersEditor, SkyjoEditor, SushiEditor, TarotEditor, WinnerEditor } from "../ui/editors";
+import { CounterEditor, Flip7Editor, Flip7Inline, RailEditor, SevenWondersEditor, SkyjoEditor, SushiEditor, TarotEditor, WinnerEditor } from "../ui/editors";
 import {
   SETTING_EDITION, SETTING_GLOBETROTTER, SETTING_LONGEST, SETTING_STATIONS, editionDefaults, editionOf, railModule,
 } from "./rail";
@@ -125,6 +125,8 @@ export interface GameDefinition {
   /** Présent si les joueurs peuvent saisir leur propre score dans cette partie (Tarot : hôte seulement). */
   guestEntry?(m: StoredMatch): GuestEntryConfig | undefined;
   Editor: ComponentType<EditorProps>;
+  /** Saisie d'une nouvelle manche directement sous les scores, sans écran « Nouvelle manche » (le bouton flottant disparaît). */
+  InlineEntry?: ComponentType<{ match: StoredMatch; onAddRound(raw: string): void }>;
 }
 
 const targetOption = (def: string | null, endAt = false): NumberOption => ({
@@ -486,7 +488,7 @@ function buildGames(): GameDefinition[] {
   return [
     tarot, skyjo, railGame(), sevenWondersGame(), sushiGame(),
     counterGame(SIX_QUI_PREND, "2 à 10 joueurs · têtes de bœuf additionnées, fin à 66, le plus petit score gagne", true, "66", false, true),
-    { ...counterGame(FLIP7, "3 à 18 joueurs · cartes retournées, 7 cartes différentes = +15, premier à 200 points", false, "200", false), Editor: Flip7Editor, beta: true },
+    { ...counterGame(FLIP7, "3 à 18 joueurs · cartes retournées, 7 cartes différentes = +15, premier à 200 points", false, "200", false), Editor: Flip7Editor, InlineEntry: Flip7Inline, beta: true },
     freeCounterGame(),
   ];
 }

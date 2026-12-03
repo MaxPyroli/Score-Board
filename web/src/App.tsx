@@ -293,7 +293,7 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
         onBack={nav.back}
         onNewRound={() => nav.push({ kind: "round", matchId: match.id, index: null })}
         onEditRound={(i) => nav.push({ kind: "round", matchId: match.id, index: i })}
-        onChange={save}
+        onChange={(m) => save(endIfReached(match, m))}
         onReplay={() => {
           // Même jeu, mêmes joueurs et réglages ; la partie terminée reste dans l'historique.
           const settings = { ...match.settings };
