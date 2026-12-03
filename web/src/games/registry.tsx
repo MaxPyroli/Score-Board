@@ -92,6 +92,8 @@ export interface GameDefinition {
   id: string;
   /** Nouveauté pas encore officielle : cachée de la liste tant que le mode bêta n'est pas activé sur l'appareil. */
   beta?: boolean;
+  /** Jeu récent : badge « Nouveau » sur sa carte (à retirer au bout de quelques versions). */
+  isNew?: boolean;
   displayName: string;
   tagline: string;
   minPlayers: number;
@@ -486,9 +488,10 @@ function buildGames(): GameDefinition[] {
     Editor: SkyjoEditor,
   };
   return [
+    // Nouveautés en tête de liste.
+    { ...counterGame(FLIP7, "3 à 18 joueurs · 7 cartes différentes = +15, premier à 200 points", false, "200", false), Editor: Flip7Editor, InlineEntry: Flip7Inline, beta: true, isNew: true },
     tarot, skyjo, railGame(), sevenWondersGame(), sushiGame(),
     counterGame(SIX_QUI_PREND, "2 à 10 joueurs · têtes de bœuf additionnées, fin à 66, le plus petit score gagne", true, "66", false, true),
-    { ...counterGame(FLIP7, "3 à 18 joueurs · cartes retournées, 7 cartes différentes = +15, premier à 200 points", false, "200", false), Editor: Flip7Editor, InlineEntry: Flip7Inline, beta: true },
     freeCounterGame(),
   ];
 }
