@@ -78,7 +78,7 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
   const tap = useMemo(() => makeTapCounter(), []);
   /** Invité d'un salon : il ne peut pas lancer de partie, seulement voir les jeux et leurs règles. */
   const guestOnly = online.guest.kind === "live" && !online.guest.ended;
-  const [rulesFor, setRulesFor] = useState<string | null>(null);
+  const [waitHost, setWaitHost] = useState(false);
   // Les parties terminées vont dans l'historique ; l'accueil ne montre que celles en cours.
   const ongoing = matches.filter((m) => !isFinished(m));
   const finishedCount = matches.length - ongoing.length;
@@ -120,14 +120,13 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
           </button>
         )}
         <Section title={guestOnly ? "Les jeux" : "Nouvelle partie"}>
-          {guestOnly && <p className="hint">Seul l'hôte du salon peut lancer une partie. Touche un jeu pour voir ses règles.</p>}
           <div className="games">
             {GAMES.filter((g) => !g.beta || betaOn).map((g) => {
               const bg = gameImage(g.id, "bg");
               const logo = gameImage(g.id, "logo");
               return (
                 <button
-                  key={g.id} className={`card game ${bg ? "has-bg" : ""} ${g.assistant && assistant ? "assist-on" : ""}`} data-game={g.id} onClick={() => (guestOnly ? setRulesFor(g.id) : onNew(g))}
+                  key={g.id} className={`card game ${bg ? "has-bg" : ""} ${g.assistant && assistant ? "assist-on" : ""}`} data-game={g.id} onClick={() => (guestOnly ? setWaitHost(true) : onNew(g))}
                   style={bg ? ({ "--bg-url": `url("${bg}")` } as React.CSSProperties) : undefined}
                 >
                   <span className="box-frame" aria-hidden="true" />
@@ -172,7 +171,12 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
         <span>{COPYRIGHT} · {CREDIT_SHORT}</span>
         <span>Sans pub, sans pistage</span>
       </footer>
-      {rulesFor && <RulesSheet gameId={rulesFor} onClose={() => setRulesFor(null)} />}
+      {waitHost && (
+        <Dialog title="Attends l'hôte" onClose={() => setWaitHost(false)}>
+          <p>Seul l'hôte du salon choisit le jeu. Attends qu'il lance la partie : elle s'ouvrira toute seule sur ton téléphone.</p>
+          <div className="buttons"><button className="btn" onClick={() => setWaitHost(false)}>OK</button></div>
+        </Dialog>
+      )}
       {changelogOpen && <ChangelogSheet onClose={() => setChangelogOpen(false)} />}
       {privacyOpen && <PrivacySheet onClose={() => setPrivacyOpen(false)} />}
       {toDelete && (
