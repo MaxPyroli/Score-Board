@@ -8,7 +8,8 @@ import { loadResume, patchResume } from "./resume";
 import { clearDrafts, draftScope } from "./draftState";
 import { UpdateBanner, useAppUpdate } from "./pwa";
 import { HistoryScreen, HomeScreen, MatchScreen, NewMatchScreen } from "./ui/screens";
-import { JoinScreen, ShareDialog } from "./ui/share";
+import { JoinScreen } from "./ui/share";
+import { OnlineMenu } from "./ui/online";
 import { GuestLobby, LobbyScreen } from "./ui/lobby";
 import { rememberGroup } from "./store";
 import type { ClaimData } from "./backend";
@@ -322,9 +323,11 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
           })}
       />
       {shareOpen && (
-        <ShareDialog
+        <OnlineMenu
           host={host?.matchId === match.id ? host : null}
-          onStart={() => startSharing(match.id)}
+          hostLabel="Les autres suivent la partie et saisissent leurs scores depuis leur téléphone."
+          onHost={() => startSharing(match.id)}
+          onJoin={() => { setShareOpen(false); nav.push({ kind: "join" }); }}
           onStop={() => { stopSharing(); setShareOpen(false); }}
           onClose={() => setShareOpen(false)}
         />

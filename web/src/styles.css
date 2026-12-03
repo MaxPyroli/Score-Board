@@ -799,3 +799,11 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
 .f7-hand { flex: 1; min-width: 0; }
 .f7-bust { font-size: .9rem; }
 @media (prefers-reduced-motion: reduce) { .f7-card, .f7-banner.gold { transition: none; animation: none; } }
+
+/* ---- Menu unique de la partie en ligne ---- */
+.online-btn { position: relative; }
+.online-dot { position: absolute; top: 4px; right: 4px; width: 11px; height: 11px; border-radius: 50%; background: #2fbf6c; border: 2px solid var(--surface); animation: online-pulse 2.4s ease-in-out infinite; }
+@keyframes online-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(47, 191, 108, .5); } 50% { box-shadow: 0 0 0 5px rgba(47, 191, 108, 0); } }
+@media (prefers-reduced-motion: reduce) { .online-dot { animation: none; } }
+.online-choices { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 12px; }
+.online-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 14px 16px; width: 100%; }
