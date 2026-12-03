@@ -91,12 +91,22 @@ export function Flip7Sheet({ name, initial, onSave, onClose }: { name: string; i
         </label>
       )}
 
-      <div className="f7-actions">
-        <button type="button" className={`chip ${e.busted ? "on" : ""}`} aria-pressed={e.busted} onClick={() => setE((x) => ({ ...x, busted: !x.busted }))}>💥 A sauté</button>
-        <button type="button" className="chip" onClick={() => { setByHand((b) => !b); setE((x) => ({ ...x, busted: false, manual: byHand ? null : String(entryScore(x) ?? 0) })); }}>
-          {byHand ? "Compter les cartes" : "Saisir le total"}
+      {!byHand && (
+        <button
+          type="button" className={`btn outline full f7-bust ${e.busted ? "on" : ""}`} aria-pressed={e.busted}
+          onClick={() => setE((x) => ({ ...x, busted: !x.busted }))}
+        >
+          {e.busted ? "💥 A sauté : 0 point (annuler)" : "💥 A sauté (0 point)"}
         </button>
-        <button type="button" className="chip" onClick={() => { setByHand(false); setE(emptyFlip7Entry()); }}>Effacer</button>
+      )}
+      <div className="f7-links">
+        {!byHand && (e.hand.numbers.length > 0 || e.hand.bonuses.length > 0 || e.hand.doubled) && (
+          <button type="button" className="link-small" onClick={() => setE(emptyFlip7Entry())}>Tout décocher</button>
+        )}
+        <button
+          type="button" className="link-small"
+          onClick={() => { setByHand((b) => !b); setE((x) => ({ ...x, busted: false, manual: byHand ? null : String(entryScore(x) ?? 0) })); }}
+        >{byHand ? "← Compter les cartes" : "Taper le total à la main"}</button>
       </div>
 
       <div className="f7-foot">
