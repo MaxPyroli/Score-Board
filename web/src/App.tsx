@@ -263,6 +263,7 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
         onBack={nav.back}
         onStart={(m) => { save(m); nav.replace({ kind: "match", matchId: m.id }); }}
         onInvite={(m) => { save(m); nav.replace({ kind: "match", matchId: m.id }); startSharing(m.id, undefined, m); }}
+        onJoin={() => nav.push({ kind: "join" })}
       />
     );
   }

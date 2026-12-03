@@ -31,11 +31,13 @@ export interface OnlineHost { status: HostStatus; code: string; viewers: number 
  * - hors ligne : « Héberger une partie » ou « Rejoindre une partie » ;
  * - en train d'héberger : code, QR code, lien à copier, appareils connectés, « Arrêter ».
  */
-export function OnlineMenu({ host, hostLabel, onHost, onJoin, onStop, onClose }: {
+export function OnlineMenu({ host, hostLabel, hostDisabled, onHost, onJoin, onStop, onClose }: {
   /** Partage en cours pour la partie affichée, sinon `null`. */
   host: OnlineHost | null;
   /** Texte de l'explication sous « Héberger » (dépend de l'écran). */
   hostLabel: string;
+  /** Si présent, « Héberger » est grisé et ce texte en explique la raison (ex. aucun jeu choisi). */
+  hostDisabled?: string;
   onHost(): void;
   onJoin(): void;
   onStop(): void;
@@ -81,9 +83,9 @@ export function OnlineMenu({ host, hostLabel, onHost, onJoin, onStop, onClose }:
   return (
     <Dialog title="Partie en ligne" onClose={onClose}>
       <div className="online-choices">
-        <button className="card choice online-choice" onClick={onHost}>
+        <button className="card choice online-choice" disabled={!!hostDisabled} onClick={onHost}>
           <strong>Héberger une partie</strong>
-          <span className="hint">{hostLabel}</span>
+          <span className="hint">{hostDisabled ?? hostLabel}</span>
         </button>
         <button className="card choice online-choice" onClick={onJoin}>
           <strong>Rejoindre une partie</strong>
