@@ -7,9 +7,9 @@ on:
   pull_request:
     paths: ["web/**", ".github/workflows/web.yml"]
 
-# Deux versions du site (GitHub Pages) :
-#  - publique : à la racine, mise à jour seulement à la fusion sur main ;
-#  - bêta : dans /beta/, mise à jour à chaque envoi sur une branche claude/** (pour tester avant de publier).
+# Un seul site : scoreboard.panamedev.fr (GitHub Pages), mis à jour à la fusion sur main. Les nouveautés pas finies y sont cachées
+# derrière le « mode bêta » (5 touches sur la version, voir web/src/betaMode.ts). Les branches claude/** sont seulement construites et testées.
+# Les anciennes adresses de la bêta ne servent plus qu'à rediriger vers le site, en emportant les parties du téléphone.
 concurrency:
   group: web-deploy-${{ github.ref }}
   cancel-in-progress: true
@@ -18,13 +18,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      VITE_CHANNEL: ${{ github.ref == 'refs/heads/main' && 'public' || 'beta' }}
+      VITE_CHANNEL: public
       VITE_PUBLIC_URL: https://scoreboard.panamedev.fr/
-      # Adresse commune de la bêta (charte Paname Dev) : beta.scoreboard.panamedev.fr, servie par GitHub Pages depuis un dépôt à part
-      # (MaxPyroli/Score-Board-beta). Les anciennes adresses (GitHub Pages /beta/ et www.grandpaname.fun) ne redirigent vers elle
-      # que lorsque le secret BETA_REPO_TOKEN existe, c'est-à-dire quand la nouvelle adresse est prête.
-      VITE_SITE_HOST: ${{ github.ref != 'refs/heads/main' && 'beta.scoreboard.panamedev.fr' || 'scoreboard.panamedev.fr' }}
-      VITE_REDIRECT_TO_SITE: ${{ github.ref != 'refs/heads/main' && secrets.BETA_REPO_TOKEN != '' && '1' || '0' }}
+      VITE_SITE_HOST: scoreboard.panamedev.fr
+      VITE_REDIRECT_TO_SITE: "0"
       # Version publique : scoreboard.panamedev.fr, servie par ce dépôt (GitHub Pages, domaine personnalisé : fichier CNAME ci-dessous) ;
       # GitHub y renvoie lui-même l'ancienne adresse maxpyroli.github.io/Score-Board/.
     defaults:
@@ -38,21 +35,37 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
-      # Bêta : icônes avec le bandeau « BÊTA » (web/public-beta), pour la reconnaître sur l'écran d'accueil du téléphone.
-      - name: Icônes de la bêta
-        if: github.ref != 'refs/heads/main'
-        run: cp -r public-beta/. public/
       - run: npm test
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
           name: score-board-web
           path: web/dist
+      # Anciennes adresses de la bêta : pages qui redirigent vers le site en emportant les parties (publiées avec la version publique).
+      #  - « old » : GitHub Pages /beta/ et www.grandpaname.fun (parties stockées avec le préfixe « beta: ») ;
+      #  - « beta-host » : beta.scoreboard.panamedev.fr (parties sans préfixe).
+      - name: Pages de redirection des anciennes adresses
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          VITE_REDIRECT_TO_SITE: "1"
+        run: |
+          VITE_CHANNEL=beta npx vite build --outDir ../redirect-old --emptyOutDir
+          VITE_CHANNEL=beta npx vite build --outDir ../redirect-beta-host --emptyOutDir
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        with:
+          name: redirect-old
+          path: redirect-old
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        with:
+          name: redirect-beta-host
+          path: redirect-beta-host
 
   # Publication sur GitHub Pages (branche gh-pages). Les deux versions coexistent : keep_files garde l'autre intacte.
   deploy:
     needs: build
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -68,6 +81,14 @@ jobs:
         with:
           name: score-board-web
           path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: redirect-old
+          path: redirect-old
+      - uses: actions/download-artifact@v4
+        with:
+          name: redirect-beta-host
+          path: redirect-beta-host
       - name: Publier la version publique (racine)
         if: github.ref == 'refs/heads/main'
         uses: peaceiris/actions-gh-pages@v4
@@ -77,32 +98,30 @@ jobs:
           publish_branch: gh-pages
           keep_files: true
           cname: scoreboard.panamedev.fr
-      - name: Publier la bêta (dossier beta)
-        if: github.ref != 'refs/heads/main'
+      - name: Redirection de l'ancienne adresse GitHub Pages (dossier beta)
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: dist
+          publish_dir: redirect-old
           publish_branch: gh-pages
           destination_dir: beta
           keep_files: true
-      # Bêta sur son adresse commune : dépôt à part servi par GitHub Pages (jeton d'écriture limité à ce seul dépôt).
-      - name: Publier la bêta sur son adresse commune
-        if: github.ref != 'refs/heads/main' && env.BETA_REPO_TOKEN != ''
-        continue-on-error: true
+      # beta.scoreboard.panamedev.fr : dépôt à part servi par GitHub Pages (jeton d'écriture limité à ce seul dépôt).
+      - name: Redirection de beta.scoreboard.panamedev.fr
+        if: env.BETA_REPO_TOKEN != ''
         uses: peaceiris/actions-gh-pages@v4
         with:
           personal_token: ${{ secrets.BETA_REPO_TOKEN }}
           external_repository: MaxPyroli/Score-Board-beta
-          publish_dir: dist
+          publish_dir: redirect-beta-host
           publish_branch: gh-pages
           cname: beta.scoreboard.panamedev.fr
           force_orphan: true
       # Ancien hébergement OVH (www.grandpaname.fun), par SFTP (port 22 : le FTPS de l'hébergement OVH n'est pas accepté). Secrets du dépôt :
       #  OVH_FTP_HOST, OVH_FTP_USER, OVH_FTP_PASSWORD ;
       #  OVH_FTP_DIR : dossier de www.grandpaname.fun (même version, qui redirige vers la nouvelle adresse).
-      - name: Publier la bêta sur OVH (SFTP)
-        if: github.ref != 'refs/heads/main' && env.OVH_FTP_HOST != ''
+      - name: Redirection de www.grandpaname.fun (SFTP)
+        if: env.OVH_FTP_HOST != ''
         continue-on-error: true
         env:
           OVH_FTP_USER: ${{ secrets.OVH_FTP_USER }}
@@ -114,5 +133,5 @@ jobs:
             [ -z "$DIR" ] && continue
             # Le dossier est vidé puis remplacé : on refuse les dossiers « larges » par sécurité.
             case "$DIR" in "."|"./"|"/"|"www"|"www/"|"~"|"~/") echo "Dossier invalide : $DIR"; exit 1;; esac
-            lftp -u "$OVH_FTP_USER","$OVH_FTP_PASSWORD" "sftp://$OVH_FTP_HOST:22" -e "set sftp:auto-confirm yes; set net:max-retries 2; mirror -R --delete --verbose=1 dist/ $DIR; bye"
+            lftp -u "$OVH_FTP_USER","$OVH_FTP_PASSWORD" "sftp://$OVH_FTP_HOST:22" -e "set sftp:auto-confirm yes; set net:max-retries 2; mirror -R --delete --verbose=1 redirect-old/ $DIR; bye"
           done

@@ -13,6 +13,8 @@ const PREFIX = "beta:";
 const SITE_HOST: string = import.meta.env.VITE_SITE_HOST ?? "";
 const REDIRECT = import.meta.env.VITE_REDIRECT_TO_SITE === "1";
 /** On est sur l'adresse commune : origine à part, donc stockage non préfixé. */
+/** Ancienne adresse de la bêta : origine à part, donc parties stockées sans préfixe (comme sur l'adresse commune). */
+const OWN_BETA_HOST = typeof location !== "undefined" && location.hostname === "beta.scoreboard.panamedev.fr";
 const ON_SITE = !!SITE_HOST && typeof location !== "undefined" && location.hostname === SITE_HOST;
 
 if (typeof window !== "undefined" && SITE_HOST) {
@@ -31,7 +33,7 @@ if (typeof window !== "undefined" && SITE_HOST) {
   } else if (REDIRECT) {
     // Ancienne adresse : on part vers la nouvelle en emportant les parties (non supprimées ici, par sécurité).
     try {
-      const data = collect(raw(), IS_BETA ? PREFIX : "");
+      const data = collect(raw(), IS_BETA && !OWN_BETA_HOST ? PREFIX : "");
       location.replace(`https://${SITE_HOST}/${Object.keys(data).length ? TRANSFER_PREFIX + encodeTransfer(data) : ""}`);
     } catch {
       location.replace(`https://${SITE_HOST}/`);
@@ -41,7 +43,7 @@ if (typeof window !== "undefined" && SITE_HOST) {
 
 // Sur les anciennes adresses, les deux versions sont sur le même site, donc partagent le stockage du navigateur : en bêta, chaque clé est
 // préfixée pour ne jamais mélanger (ni abîmer) les parties et réglages de la version publique. Sur l'adresse commune, plus besoin.
-if (IS_BETA && !ON_SITE && typeof Storage !== "undefined") {
+if (IS_BETA && !ON_SITE && !OWN_BETA_HOST && typeof Storage !== "undefined") {
   const proto = Storage.prototype;
   const { getItem, setItem, removeItem } = proto;
   const mine = (s: Storage) => s === window.localStorage;
