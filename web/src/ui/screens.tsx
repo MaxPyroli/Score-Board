@@ -118,6 +118,7 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onJoin, onHistory
                   {logo && <img className="game-logo" src={logo} alt="" aria-hidden="true" />}
                   <strong>{g.displayName}</strong>
                   <span className="hint">{g.tagline}</span>
+                  {g.isNew && <span className="new-badge">Nouveau</span>}
                   {g.assistant && assistant && (
                     <span className="assistant-stamp on" title="Mode assistant activé">
                       <span>Compatible</span><span>mode assistant</span>
