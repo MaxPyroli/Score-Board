@@ -3,7 +3,7 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
-- Salon : un bouton de connexion (ondes) à l'accueil et dans la partie. On crée un salon (code, QR code, lien à copier) ou on en rejoint un avec un pseudo ; tout le monde voit qui est connecté. L'hôte choisit un jeu sur l'accueil : les personnes du salon deviennent les joueurs, la partie s'ouvre chez tout le monde, et le salon reste pour enchaîner les parties. Seul l'hôte peut lancer une partie : un invité voit les jeux et leurs règles. Les anciens boutons « Inviter » et « Partager la partie » disparaissent.
+- Salon : un bouton de connexion (ondes) à l'accueil et dans la partie. On crée un salon (code, QR code, lien à copier) ou on en rejoint un avec un pseudo ; tout le monde voit qui est connecté. L'hôte choisit un jeu sur l'accueil : les personnes du salon deviennent les joueurs, la partie s'ouvre chez tout le monde, et le salon reste pour enchaîner les parties. Seul l'hôte peut lancer une partie : un invité voit les jeux, et un message lui dit d'attendre que l'hôte choisisse. Les anciens boutons « Inviter » et « Partager la partie » disparaissent.
 
 ## v0.020 · 3 déc. 2026
 - Flip 7 : nouvelles cartes dessinées, saisie de la manche directement sous les scores (une ligne par joueur, on touche pour compter ses cartes).
