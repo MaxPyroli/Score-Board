@@ -71,7 +71,6 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onJoin, onHistory
   const [changelogOpen, setChangelogOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [onlineOpen, setOnlineOpen] = useState(false);
-  const [pickGame, setPickGame] = useState(false);
   const assistant = useAssistant();
   const betaOn = useBetaMode();
   const tap = useMemo(() => makeTapCounter(), []);
@@ -159,23 +158,11 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onJoin, onHistory
       </footer>
       {onlineOpen && (
         <OnlineMenu
-          host={null} hostLabel="Choisis un jeu, puis invite les autres joueurs avec un code ou un QR code."
-          onHost={() => { setOnlineOpen(false); setPickGame(true); }}
+          host={null} hostLabel="" hostDisabled="Choisis d'abord un jeu dans la liste, puis touche ce bouton."
+          onHost={() => {}}
           onJoin={() => { setOnlineOpen(false); onJoin(); }}
           onStop={() => {}} onClose={() => setOnlineOpen(false)}
         />
-      )}
-      {pickGame && (
-        <Dialog title="Héberger : quel jeu ?" onClose={() => setPickGame(false)}>
-          <div className="online-choices">
-            {GAMES.filter((g) => !g.beta || betaOn).map((g) => (
-              <button key={g.id} className="card choice online-choice" onClick={() => { setPickGame(false); onNew(g); }}>
-                <strong>{g.displayName}</strong>
-              </button>
-            ))}
-          </div>
-          <div className="buttons"><button className="btn outline" onClick={() => setPickGame(false)}>Annuler</button></div>
-        </Dialog>
       )}
       {changelogOpen && <ChangelogSheet onClose={() => setChangelogOpen(false)} />}
       {privacyOpen && <PrivacySheet onClose={() => setPrivacyOpen(false)} />}
@@ -247,14 +234,16 @@ const loadNames = (): string[] => {
   }
 };
 
-export function NewMatchScreen({ game, onBack, onStart, onInvite }: {
+export function NewMatchScreen({ game, onBack, onStart, onInvite, onJoin }: {
   game: GameDefinition;
   onBack(): void;
   onStart(m: StoredMatch): void;
   /** Crée la partie en salle d'attente et la partage tout de suite : les invités ajoutent eux-mêmes leur pseudo. */
   onInvite(m: StoredMatch): void;
+  onJoin(): void;
 }) {
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [onlineOpen, setOnlineOpen] = useState(false);
   const [count, setCount] = useState(Math.max(game.minPlayers, Math.min(4, game.maxPlayers)));
   const [names, setNames] = useState<string[]>(loadNames);
   // Tous les réglages sont gardés en texte (« true »/« false », nombres, choix), comme dans la partie.
@@ -329,9 +318,18 @@ export function NewMatchScreen({ game, onBack, onStart, onInvite }: {
       <TopBar
         title={game.displayName}
         onBack={onBack}
-        actions={<RulesButton onClick={() => setRulesOpen(true)} />}
+        actions={<><RulesButton onClick={() => setRulesOpen(true)} /><OnlineButton onClick={() => setOnlineOpen(true)} /></>}
       />
       {rulesOpen && <RulesSheet gameId={game.id} onClose={() => setRulesOpen(false)} />}
+      {onlineOpen && (
+        <OnlineMenu
+          host={null} hostLabel="Les autres joueurs rejoignent avec un code ou un QR code et tapent leur pseudo."
+          hostDisabled={duplicates || badNumber || setupProblem ? "Corrige d'abord les réglages de la partie." : undefined}
+          onHost={() => { setOnlineOpen(false); invite(); }}
+          onJoin={() => { setOnlineOpen(false); onJoin(); }}
+          onStop={() => {}} onClose={() => setOnlineOpen(false)}
+        />
+      )}
       <main className="content">
         <Section title="Nombre de joueurs">
           <Stepper value={count} min={game.minPlayers} max={game.maxPlayers} onChange={setCount} label="Nombre de joueurs" />
