@@ -37,14 +37,14 @@ export function PrivacySheet({ onClose }: { onClose(): void }) {
           </div>
         </details>
         <details className="rules-section" open>
-          <summary>Partage en direct (service tiers : Firebase)</summary>
+          <summary>Salon en ligne (service tiers : Firebase)</summary>
           <div className="rules-body">
-            <p>Seulement si tu partages une partie ou si tu en rejoins une, le site contacte <strong>Firebase</strong> (Google), base de données hébergée en Europe (Belgique). Rien n'est envoyé avant.</p>
+            <p>Seulement si tu crées un salon ou si tu en rejoins un, le site contacte <strong>Firebase</strong> (Google), base de données hébergée en Europe (Belgique). Rien n'est envoyé avant.</p>
             <ul>
-              <li>Pour partager : la partie (noms des joueurs, scores, réglages) est publiée sous un code de 4 caractères. Elle est supprimée quand tu arrêtes le partage ; si tu fermes l'appli sans l'arrêter, elle peut rester un temps sur le serveur.</li>
-              <li>Chaque appareil reçoit un identifiant anonyme (connexion anonyme de Firebase, sans e-mail ni compte). Pendant une partie partagée, le serveur voit aussi quel joueur chaque appareil représente, son pseudo et, en cours de manche, le score qu'il a saisi.</li>
+              <li>Pour héberger : le salon et la partie lancée (noms des joueurs, scores, réglages) sont publiés sous un code de 4 caractères. Ils sont supprimés quand tu fermes le salon ; si tu fermes l'appli sans le fermer, ils peuvent rester un temps sur le serveur.</li>
+              <li>Chaque appareil reçoit un identifiant anonyme (connexion anonyme de Firebase, sans e-mail ni compte). Dans un salon, le serveur voit aussi le pseudo de chaque appareil, quel joueur il représente et, en cours de manche, le score qu'il a saisi.</li>
               <li>Comme tout service en ligne, Firebase reçoit l'adresse IP de l'appareil qui se connecte.</li>
-              <li>Seuls ceux qui connaissent le code peuvent suivre la partie.</li>
+              <li>Seuls ceux qui connaissent le code peuvent rejoindre le salon et suivre la partie.</li>
             </ul>
           </div>
         </details>

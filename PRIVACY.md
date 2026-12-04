@@ -29,12 +29,12 @@ Si tu choisis de partager une partie, elle est envoyée directement aux téléph
 
 La version web enregistre tes parties, tes derniers noms et tes préférences **uniquement dans ton navigateur**. Aucun compte, aucune publicité, aucun outil de mesure d'audience, aucun traceur. Les polices et les scripts sont hébergés avec le site : aucune requête vers un tiers pour l'afficher.
 
-### Partage en direct : service tiers Firebase
+### Salon en ligne : service tiers Firebase
 
-Seulement si tu partages ou rejoins une partie, le site contacte **Firebase** (Google), base de données hébergée en Europe (Belgique) :
+Seulement si tu crées un salon ou si tu en rejoins un, le site contacte **Firebase** (Google), base de données hébergée en Europe (Belgique) :
 
-- la partie (noms des joueurs, scores, réglages) est publiée sous un code de 4 caractères, et supprimée quand tu arrêtes le partage (si tu fermes l'appli sans l'arrêter, elle peut rester un temps sur le serveur) ;
-- chaque appareil reçoit un identifiant anonyme (connexion anonyme de Firebase, sans e-mail) ; pendant une partie partagée, le serveur voit quel joueur chaque appareil représente, son pseudo et le score qu'il a saisi en cours de manche ;
+- le salon et la partie lancée (noms des joueurs, scores, réglages) sont publiés sous un code de 4 caractères, et supprimés quand tu fermes le salon (si tu fermes l'appli sans le fermer, ils peuvent rester un temps sur le serveur) ;
+- chaque appareil reçoit un identifiant anonyme (connexion anonyme de Firebase, sans e-mail) ; dans un salon, le serveur voit le pseudo de chaque appareil, quel joueur il représente et le score qu'il a saisi en cours de manche ;
 - Firebase reçoit l'adresse IP de l'appareil qui se connecte, comme tout service en ligne ;
 - seuls ceux qui connaissent le code peuvent suivre la partie.
 

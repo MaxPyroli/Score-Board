@@ -93,7 +93,7 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
   // --- Salon : hôte ---
   const online = useOnline();
   const salonHost = online.host && online.host.status === "sharing" ? online.host : null;
-  /** Même forme que l'ancien partage d'une partie : partie lancée dans le salon, code, appareils et saisies des invités. */
+  /** Partie lancée dans le salon par l'hôte : code, appareils connectés et saisies des invités. */
   const host = salonHost && salonHost.matchId ? { ...salonHost, matchId: salonHost.matchId } : null;
   const stopSharing = () => online.publish(null);
   // Chaque modification de la partie lancée dans le salon est renvoyée aux invités ; partie supprimée = plus de partie.

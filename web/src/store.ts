@@ -6,7 +6,8 @@ const KEY = "scoreboard.matches.v1";
 function load(): StoredMatch[] {
   try {
     const parsed = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    return Array.isArray(parsed) ? parsed : [];
+    // Les parties restées en salle d'attente (ancien « Inviter », jamais lancées) n'ont plus de sens : on les retire.
+    return Array.isArray(parsed) ? parsed.filter((m: StoredMatch) => m?.settings?.lobby !== "true") : [];
   } catch {
     return [];
   }
