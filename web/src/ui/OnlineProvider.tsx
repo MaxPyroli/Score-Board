@@ -1,11 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { OnlineMenu, type SalonView } from "./online";
 import { cleanPseudo } from "../salon";
-import { HostSession, SpectatorSession, type HostInfo, type JoinState, type Member } from "../session";
+import { HostSession, SpectatorSession, rememberHostedSalon, removeAbandonedSalon, type HostInfo, type JoinState, type Member } from "../session";
 import type { ClaimData } from "../backend";
 import type { StoredMatch } from "../core";
 import { loadPseudo, savePseudo } from "../pseudo";
-import { patchResume } from "../resume";
+import { loadResume, patchResume } from "../resume";
 
 export const JOINED_EVENT = "scoreboard:joined";
 
@@ -58,6 +58,7 @@ export function OnlineProvider({ children, onJoinScreen }: { children: ReactNode
     guestRef.current?.stop(); guestRef.current = null;
     setHost(null); setGuest(idle);
     patchResume({ salon: undefined });
+    rememberHostedSalon(null);
   }, []);
 
   const createSalon = useCallback((name: string, match: StoredMatch | null = null, resumeCode?: string) => {
@@ -66,8 +67,11 @@ export function OnlineProvider({ children, onJoinScreen }: { children: ReactNode
     setPseudoState(name);
     hostRef.current = new HostSession(match, (info) => {
       setHost(info);
-      if (info.status === "sharing") patchResume({ salon: { role: "host", code: info.code, name, matchId: info.matchId ?? undefined } });
-    }, resumeCode, name);
+      if (info.status === "sharing") {
+        patchResume({ salon: { role: "host", code: info.code, name, matchId: info.matchId ?? undefined } });
+        rememberHostedSalon(info.code);
+      }
+    }, resumeCode, name, () => { setHost(null); patchResume({ salon: undefined }); rememberHostedSalon(null); hostRef.current = null; });
   }, [leave]);
 
   const joinSalon = useCallback((code: string, name: string) => {
@@ -81,6 +85,8 @@ export function OnlineProvider({ children, onJoinScreen }: { children: ReactNode
   }, [leave]);
 
   useEffect(() => () => { hostRef.current?.stop(); guestRef.current?.stop(); }, []);
+  // Un salon laissé ouvert à la dernière visite (appli fermée sans le fermer) et qu'on ne reprend pas : on le supprime du serveur.
+  useEffect(() => { if (!loadResume().salon) void removeAbandonedSalon(); }, []);
 
   // Invité : dès qu'on est dans le salon, on quitte l'écran « rejoindre » et on montre qui est connecté.
   const wasLive = useRef(false);
