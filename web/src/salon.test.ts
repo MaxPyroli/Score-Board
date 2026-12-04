@@ -11,7 +11,7 @@ const match: StoredMatch = {
 
 describe("Salon : contenu et membres", () => {
   it("un salon sans partie, puis avec une partie", () => {
-    expect(parseSalon(salonPayload("abc", null))).toEqual({ host: "abc", match: null });
+    expect(parseSalon(salonPayload("abc", null))).toMatchObject({ host: "abc", match: null });
     const withMatch = parseSalon(salonPayload("abc", match));
     expect(withMatch?.host).toBe("abc");
     expect(withMatch?.match?.id).toBe("m1");
@@ -43,5 +43,20 @@ describe("Salon : contenu et membres", () => {
     expect(m.map((x) => x.name)).toEqual(["Léo", "Tom", "Zoé"]);
     expect(m[0].host).toBe(true);
     expect(m[1].you).toBe(true);
+  });
+});
+
+import { SALON_TTL_MS, isSalonExpired } from "./session";
+
+describe("Salon abandonné", () => {
+  it("expire après 12 h sans nouvelle de l'hôte ; l'ancien format n'expire jamais", () => {
+    const now = 1_000_000_000;
+    expect(isSalonExpired(now - SALON_TTL_MS + 1000, now)).toBe(false);
+    expect(isSalonExpired(now - SALON_TTL_MS - 1000, now)).toBe(true);
+    expect(isSalonExpired(null, now)).toBe(false);
+  });
+  it("l'heure de l'hôte voyage avec le salon", () => {
+    expect(parseSalon(salonPayload("h", null, 1234))?.at).toBe(1234);
+    expect(parseSalon(JSON.stringify({ v: 1, type: "salon", host: "h", match: null }))?.at).toBeNull();
   });
 });

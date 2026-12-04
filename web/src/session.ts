@@ -80,19 +80,29 @@ export function membersOf(claims: Claim[], hostUid: string, ownUid: string): Mem
     .sort((a, b) => Number(b.host) - Number(a.host) || a.name.localeCompare(b.name, "fr"));
 }
 
-export const salonPayload = (hostUid: string, match: StoredMatch | null) => JSON.stringify({ v: 1, type: "salon", host: hostUid, match });
+/** Un salon sans aucune activité depuis ce délai est fermé (côté hôte) et n'est plus rejoignable (côté invité). */
+export const SALON_TTL_MS = 12 * 60 * 60 * 1000;
+/** L'hôte, tant que son appli est ouverte, rafraîchit l'heure du salon à ce rythme (preuve qu'il est toujours là). */
+const HEARTBEAT_MS = 5 * 60 * 1000;
+
+/** Salon abandonné ? `at` : dernière heure donnée par l'hôte (`null` : ancien format, jamais considéré comme expiré). */
+export const isSalonExpired = (at: number | null, now = Date.now()): boolean => at !== null && now - at > SALON_TTL_MS;
+
+export const salonPayload = (hostUid: string, match: StoredMatch | null, at = Date.now()) =>
+  JSON.stringify({ v: 1, type: "salon", host: hostUid, match, at });
 
 /** Contenu reçu → salon (hôte et partie en cours, éventuellement aucune), ou `null` s'il est illisible. */
-export function parseSalon(payload: string): { host: string; match: StoredMatch | null } | null {
+export function parseSalon(payload: string): { host: string; match: StoredMatch | null; at: number | null } | null {
   try {
     const o = JSON.parse(payload);
     if (o && o.v === 1 && o.type === "salon" && typeof o.host === "string") {
-      if (o.match === null || o.match === undefined) return { host: o.host, match: null };
+      const at = typeof o.at === "number" ? o.at : null;
+      if (o.match === null || o.match === undefined) return { host: o.host, match: null, at };
       const match = validateReceived({ v: 1, type: "snapshot", match: o.match });
-      return match ? { host: o.host, match } : null;
+      return match ? { host: o.host, match, at } : null;
     }
     const legacy = validateReceived({ v: 1, type: "snapshot", match: o });
-    return legacy ? { host: "", match: legacy } : null;
+    return legacy ? { host: "", match: legacy, at: null } : null;
   } catch {
     return null;
   }
@@ -135,6 +145,8 @@ export class HostSession {
   private identity: ClaimData | null = null;
   private wakeLock: { release(): Promise<void> } | null = null;
   private onVisible = () => { if (document.visibilityState === "visible" && !this.stopped) void this.keepAwake(); };
+  private lastActivity = Date.now();
+  private heartbeat: ReturnType<typeof setInterval> | undefined;
 
   constructor(
     match: StoredMatch | null,
@@ -143,6 +155,8 @@ export class HostSession {
     resumeCode?: string,
     /** Pseudo de l'hôte dans le salon. */
     private name = "",
+    /** Appelé quand le salon se ferme tout seul (aucune activité depuis 12 h). */
+    private onExpire?: () => void,
   ) {
     this.code = resumeCode && normalizeCode(resumeCode) ? resumeCode : generateCode();
     this.latest = match;
@@ -185,7 +199,9 @@ export class HostSession {
         if (result === "ok") {
           this.announcer = backend.announce(this.code);
           if (this.identity) this.announcer.set(this.identity);
+          this.heartbeat = setInterval(() => this.beat(), HEARTBEAT_MS);
           this.offClaims = backend.watchClaims(this.code, (claims) => {
+            this.lastActivity = Date.now();
             this.claims = this.grace.update(claims);
             this.emit("sharing");
             // Les signatures en sursis (appareil coupé il y a peu) sont retirées à l'échéance, sans attendre un autre événement.
@@ -204,7 +220,19 @@ export class HostSession {
   }
 
   /** L'hôte dit quel joueur il est (`""` = aucun) : il apparaît alors comme connecté. */
+  /** Toutes les 5 minutes : salon sans activité depuis 12 h = fermé ; sinon on rafraîchit son heure pour que les invités le sachent vivant. */
+  private beat() {
+    if (this.stopped) return;
+    if (Date.now() - this.lastActivity > SALON_TTL_MS) {
+      this.stop();
+      this.onExpire?.();
+      return;
+    }
+    void this.backend?.publish(this.code, salonPayload(this.ownUid, this.latest)).catch(() => {});
+  }
+
   claim(data: ClaimData) {
+    this.lastActivity = Date.now();
     if (data.n) this.name = data.n;
     this.identity = { ...data, n: data.n ?? (this.name || undefined) };
     this.announcer?.set(this.identity);
@@ -212,6 +240,7 @@ export class HostSession {
 
   /** Lance (ou met à jour) la partie du salon ; `null` : plus de partie. */
   update(match: StoredMatch | null) {
+    this.lastActivity = Date.now();
     this.latest = match;
     // Hors connexion, l'envoi est mis en attente et part au retour du réseau.
     void this.backend?.publish(this.code, salonPayload(this.ownUid, match)).catch(() => {});
@@ -220,6 +249,7 @@ export class HostSession {
 
   stop() {
     this.stopped = true;
+    clearInterval(this.heartbeat);
     document.removeEventListener("visibilitychange", this.onVisible);
     void this.wakeLock?.release().catch(() => {});
     clearTimeout(this.graceTimer);
@@ -297,6 +327,7 @@ export class SpectatorSession {
           }
           const salon = parseSalon(r.payload);
           if (!salon) return this.opened ? undefined : this.fail("invalid");
+          if (!this.opened && isSalonExpired(salon.at)) return this.fail("unknown"); // salon abandonné par son hôte
           this.match = salon.match;
           this.hostUid = salon.host;
           this.opened = true;
@@ -348,4 +379,23 @@ export class SpectatorSession {
     for (const f of this.stopFns) f();
     this.stopFns = [];
   }
+}
+
+// Salon laissé ouvert par un hôte qui a fermé l'appli : au retour de l'hôte, s'il ne le reprend pas, on le supprime du serveur.
+const LAST_KEY = "scoreboard.lastSalon";
+
+export function rememberHostedSalon(code: string | null): void {
+  try {
+    if (code) localStorage.setItem(LAST_KEY, code); else localStorage.removeItem(LAST_KEY);
+  } catch { /* sans importance */ }
+}
+
+export async function removeAbandonedSalon(keepCode?: string): Promise<void> {
+  try {
+    const code = localStorage.getItem(LAST_KEY);
+    if (!code || code === keepCode) return;
+    localStorage.removeItem(LAST_KEY);
+    const backend = await getBackend();
+    await backend?.remove(code);
+  } catch { /* sans importance */ }
 }
