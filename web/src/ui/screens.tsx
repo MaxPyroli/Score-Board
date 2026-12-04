@@ -365,7 +365,7 @@ export function NewMatchScreen({ game, onBack, onStart, salonPlayers }: {
           </div>
           {duplicates && <p className="error">Deux joueurs ont le même nom.</p>}
           {salonPlayers?.length ? <p className="hint">Les joueurs viennent de ton salon : ceux qui sont connectés maintenant. Tu peux changer les noms.</p>
-            : sharingConfigured && <p className="hint">Pour jouer sur plusieurs téléphones : bouton de connexion en haut, « Créer un salon », puis reviens ici.</p>}
+            : sharingConfigured && <p className="hint">Pour jouer sur plusieurs téléphones : bouton à ondes en haut (« Jouer à plusieurs »), « Créer un salon », puis reviens ici.</p>}
         </Section>
         {game.setup && <game.setup.Component values={values} setMany={(patch) => setValues((prev) => ({ ...prev, ...patch }))} players={count} />}
         {(game.choiceOptions?.length ?? 0) > 0 && game.choiceOptions!.map((c) => (
