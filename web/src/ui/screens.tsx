@@ -14,6 +14,8 @@ import { makeTapCounter, setBetaMode, useBetaMode } from "../betaMode";
 import { ASSISTANT_FEATURE, setAssistantEnabled, useAssistant } from "../assistant";
 import { IS_BETA, PUBLIC_URL } from "../channel";
 import { CONTACT_EMAIL, CONTACT_URL, COPYRIGHT, CREDIT_SHORT, versionLabel } from "../version";
+import { ticketFormAvailable, type TicketKind } from "../ticket";
+import { TicketSheet } from "./TicketSheet";
 import { useMe } from "../me";
 import { useRecentlyGone } from "../presence";
 import { EndedScreen, FinalScreen, RenameDialog, WhoAreYou } from "./final";
@@ -79,6 +81,7 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
   /** Invité d'un salon : il ne peut pas lancer de partie, seulement voir les jeux et leurs règles. */
   const guestOnly = online.guest.kind === "live" && !online.guest.ended;
   const [waitHost, setWaitHost] = useState(false);
+  const [ticket, setTicket] = useState<TicketKind | null>(null);
   // Les parties terminées vont dans l'historique ; l'accueil ne montre que celles en cours.
   const ongoing = matches.filter((m) => !isFinished(m));
   const finishedCount = matches.length - ongoing.length;
@@ -149,7 +152,9 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
           <div className="slot-soon">
             <strong>D'autres jeux arrivent</strong>
             <span className="hint">L'appli grandit à chaque version : nouveaux jeux et nouvelles fonctions.</span>
-            <a href={`${CONTACT_URL}/new?title=${encodeURIComponent("Idée de jeu : ")}`} target="_blank" rel="noreferrer">Proposer un jeu</a>
+            {ticketFormAvailable
+              ? <button className="link-small" onClick={() => setTicket("idea")}>Proposer un jeu</button>
+              : <a href={`${CONTACT_URL}/new?title=${encodeURIComponent("Idée de jeu : ")}`} target="_blank" rel="noreferrer">Proposer un jeu</a>}
           </div>
         </Section>
       </main>
@@ -166,11 +171,14 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
         <span className="footer-links">
           <button className="link-small" onClick={() => setPrivacyOpen(true)}>Confidentialité</button>
           <a href={`mailto:${CONTACT_EMAIL}`}>Contact</a>
-          <a href={CONTACT_URL} target="_blank" rel="noreferrer">Signaler un problème</a>
+          {ticketFormAvailable
+            ? <button className="link-small" onClick={() => setTicket("bug")}>Signaler un problème</button>
+            : <a href={CONTACT_URL} target="_blank" rel="noreferrer">Signaler un problème</a>}
         </span>
         <span>{COPYRIGHT} · {CREDIT_SHORT}</span>
         <span>Sans pub, sans pistage</span>
       </footer>
+      {ticket && <TicketSheet kind={ticket} onClose={() => setTicket(null)} />}
       {waitHost && (
         <Dialog title="Attends l'hôte" onClose={() => setWaitHost(false)}>
           <p>Seul l'hôte du salon choisit le jeu. Attends qu'il lance la partie : elle s'ouvrira toute seule sur ton téléphone.</p>

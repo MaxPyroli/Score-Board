@@ -20,6 +20,8 @@ jobs:
     env:
       VITE_CHANNEL: public
       VITE_PUBLIC_URL: https://scoreboard.panamedev.fr/
+      # Formulaire de signalement (Tool Proj) : lien secret, fourni par le secret GitHub TICKET_FORM_URL (jamais dans le dépôt).
+      VITE_TICKET_URL: ${{ secrets.TICKET_FORM_URL }}
       VITE_SITE_HOST: scoreboard.panamedev.fr
       VITE_REDIRECT_TO_SITE: "0"
       # Version publique : scoreboard.panamedev.fr, servie par ce dépôt (GitHub Pages, domaine personnalisé : fichier CNAME ci-dessous) ;

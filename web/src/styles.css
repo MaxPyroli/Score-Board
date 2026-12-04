@@ -820,3 +820,7 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
 .invite .code { margin: 6px 0; }
 .salon-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; margin-bottom: 12px; }
 .salon-info { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 4px 0; font: inherit; color: inherit; cursor: pointer; }
+
+/* Formulaire de signalement (Tool Proj) intégré */
+.dialog.ticket-dialog { max-width: 480px; }
+.ticket-frame { width: 100%; height: min(62dvh, 640px); border: 0; border-radius: 12px; background: var(--surface); }
