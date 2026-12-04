@@ -3,6 +3,7 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
+- Écran de chargement au démarrage (plus de page blanche), et un invité de salon qui actualise la page en pleine partie retrouve sa partie sans passer par l'accueil. Rejoindre un salon dont la partie est déjà lancée ouvre directement la partie.
 - Compteur libre : de 1 à 99 joueurs. Un appui long sur « + » ou « − » fait défiler le nombre de joueurs plus vite.
 - « Signaler un problème » et « Proposer un jeu » ouvrent notre formulaire directement dans l'appli (plus de renvoi vers GitHub).
 - Accueil : les cartes des jeux n'affichent plus que le nombre de joueurs.

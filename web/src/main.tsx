@@ -30,3 +30,12 @@ createRoot(document.getElementById("root")!).render(
     <App />
   </StrictMode>,
 );
+
+// L'appli est affichée : on retire l'écran de chargement de index.html (après deux images, pour ne pas montrer un écran vide).
+const splash = document.getElementById("splash");
+if (splash) {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    splash.classList.add("out");
+    window.setTimeout(() => splash.remove(), 300);
+  }));
+}
