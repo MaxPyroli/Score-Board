@@ -19,7 +19,7 @@ export function OnlineIcon() {
 /** Bouton du salon (accueil, création, partie) ; pastille verte quand on est dans un salon. */
 export function OnlineButton({ active, onClick }: { active?: boolean; onClick(): void }) {
   return (
-    <button className="icon round plain online-btn" aria-label={active ? "Salon (connecté)" : "Connexion"} onClick={onClick}>
+    <button className="icon round plain online-btn" aria-label={active ? "Jouer à plusieurs (salon ouvert)" : "Jouer à plusieurs"} title="Jouer à plusieurs" onClick={onClick}>
       <OnlineIcon />
       {active && <span className="online-dot" aria-hidden="true" />}
     </button>
@@ -64,7 +64,7 @@ function Invite({ code }: { code: string }) {
   };
   return (
     <div className="invite">
-      <p className="hint">Sur l'autre téléphone : le bouton de connexion, puis « Rejoindre un salon » avec ce code ou ce QR code.</p>
+      <p className="hint">Sur l'autre téléphone : touche le bouton à ondes en haut à droite, puis « Rejoindre un salon » avec ce code ou ce QR code.</p>
       <div className="code">{code}</div>
       {qr && <img className="qr" src={qr} alt={`QR code du salon ${code}`} width={200} height={200} />}
       <button className="btn outline full" onClick={copy}>{copied ? "Lien copié ✓" : "Copier le lien"}</button>
@@ -73,7 +73,7 @@ function Invite({ code }: { code: string }) {
 }
 
 /**
- * Menu unique de la connexion, le même partout :
+ * Menu « Jouer à plusieurs », le même partout :
  * - pas de salon : « Créer un salon » ou « Rejoindre un salon » ;
  * - hôte : code, QR code, lien à copier, personnes connectées, « Fermer le salon » ;
  * - invité : personnes connectées, « Quitter le salon ».
@@ -92,7 +92,7 @@ export function OnlineMenu({ salon, pseudo, onPseudo, onCreate, onJoin, onLeave,
 
   if (!sharingConfigured)
     return (
-      <Dialog title="Connexion" onClose={onClose}>
+      <Dialog title="Jouer à plusieurs" onClose={onClose}>
         <p className="error">La connexion entre appareils n'est pas encore activée sur ce site.</p>
         <div className="buttons"><button className="btn outline" onClick={onClose}>Fermer</button></div>
       </Dialog>
@@ -143,7 +143,8 @@ export function OnlineMenu({ salon, pseudo, onPseudo, onCreate, onJoin, onLeave,
     onCreate(name);
   };
   return (
-    <Dialog title="Connexion" onClose={onClose}>
+    <Dialog title="Jouer à plusieurs" onClose={onClose}>
+      <p className="hint">Joue sur plusieurs téléphones : une personne crée un salon, les autres le rejoignent avec un code ou un QR code. Ensuite l'hôte lance un jeu : chacun suit la partie en direct et peut saisir son score depuis son téléphone.</p>
       <label className="pseudo-field">
         <span className="hint">Ton pseudo</span>
         <input

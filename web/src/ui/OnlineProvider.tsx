@@ -10,7 +10,7 @@ import { loadResume, patchResume } from "../resume";
 interface OnlineApi {
   /** Dans un salon (hôte ou invité). */
   active: boolean;
-  /** Ouvre le menu de connexion (le même partout). */
+  /** Ouvre le menu « Jouer à plusieurs » (le même partout). */
   open(): void;
   /** Hôte : état du salon ouvert (`null` si on n'en a pas ouvert). */
   host: HostInfo | null;
