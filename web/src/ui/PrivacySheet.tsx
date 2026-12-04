@@ -49,6 +49,16 @@ export function PrivacySheet({ onClose }: { onClose(): void }) {
           </div>
         </details>
         <details className="rules-section">
+          <summary>Signalements (outil de Paname Dev : Tool Proj)</summary>
+          <div className="rules-body">
+            <p>Seulement si tu ouvres « Signaler un problème » ou « Proposer un jeu », le site charge le formulaire de <strong>Tool Proj</strong>, l'outil de suivi de Paname Dev (toolproj.panamedev.fr, base de données Supabase). Rien n'est chargé avant.</p>
+            <ul>
+              <li>Ce que tu écris (titre, texte), ton e-mail et ta capture d'écran si tu les ajoutes, sont enregistrés pour traiter ta demande. L'e-mail est facultatif.</li>
+              <li>Comme tout service en ligne, il reçoit l'adresse IP de l'appareil (limite de 5 envois par heure).</li>
+            </ul>
+          </div>
+        </details>
+        <details className="rules-section">
           <summary>Appareil photo</summary>
           <div className="rules-body">
             <p>Le bouton « Scanner le QR code » demande l'accès à l'appareil photo, uniquement pour lire le code d'une partie. L'image est analysée sur ton appareil : elle n'est ni enregistrée ni envoyée.</p>

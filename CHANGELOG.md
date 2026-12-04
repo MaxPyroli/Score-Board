@@ -3,6 +3,7 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
+- « Signaler un problème » et « Proposer un jeu » ouvrent notre formulaire directement dans l'appli (plus de renvoi vers GitHub).
 - Accueil : les cartes des jeux n'affichent plus que le nombre de joueurs.
 - Salon : un bouton de connexion (ondes) à l'accueil et dans la partie. On crée un salon (code, QR code, lien à copier) ou on en rejoint un avec un pseudo ; tout le monde voit qui est connecté. L'hôte choisit un jeu sur l'accueil : les personnes du salon deviennent les joueurs, la partie s'ouvre chez tout le monde, et le salon reste pour enchaîner les parties. Seul l'hôte peut lancer une partie : un invité voit les jeux, et un message lui dit d'attendre que l'hôte choisisse. Un salon sans activité pendant 12 h se ferme tout seul, et un salon laissé ouvert par un hôte qui a quitté l'appli est supprimé à son retour. Les anciens boutons « Inviter » et « Partager la partie » disparaissent.
 

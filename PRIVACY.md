@@ -29,6 +29,10 @@ Si tu choisis de partager une partie, elle est envoyée directement aux téléph
 
 La version web enregistre tes parties, tes derniers noms et tes préférences **uniquement dans ton navigateur**. Aucun compte, aucune publicité, aucun outil de mesure d'audience, aucun traceur. Les polices et les scripts sont hébergés avec le site : aucune requête vers un tiers pour l'afficher.
 
+### Signalements : Tool Proj (outil de Paname Dev)
+
+Seulement si tu ouvres « Signaler un problème » ou « Proposer un jeu » dans le site web, il charge le formulaire de **Tool Proj** (toolproj.panamedev.fr, base de données Supabase). Ce que tu écris (titre, texte), ton e-mail et ta capture d'écran si tu les ajoutes (facultatifs) sont enregistrés pour traiter ta demande ; l'adresse IP de l'appareil est reçue comme pour tout service en ligne (limite de 5 envois par heure). Rien n'est chargé avant.
+
 ### Salon en ligne : service tiers Firebase
 
 Seulement si tu crées un salon ou si tu en rejoins un, le site contacte **Firebase** (Google), base de données hébergée en Europe (Belgique) :
