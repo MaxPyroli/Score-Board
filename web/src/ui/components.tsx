@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { BackArrow, PlusMinus } from "./PlusMinus";
 import { plain, signed, type Player } from "../core";
 
@@ -63,12 +63,35 @@ export function RulesButton({ onClick }: { onClick(): void }) {
   );
 }
 
+/** Bouton « + / − » : un appui change d'un cran, un appui long fait défiler de plus en plus vite (utile jusqu'à 99 joueurs). */
+function useHold(step: () => void) {
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const held = useRef(false);
+  const stepRef = useRef(step);
+  stepRef.current = step;
+  const stop = () => { clearTimeout(timer.current); timer.current = undefined; };
+  useEffect(() => stop, []);
+  const loop = (delay: number) => {
+    timer.current = setTimeout(() => { held.current = true; stepRef.current(); loop(Math.max(50, delay * 0.85)); }, delay);
+  };
+  return {
+    onPointerDown: () => { held.current = false; stop(); loop(450); },
+    onPointerUp: stop, onPointerLeave: stop, onPointerCancel: stop,
+    // Après un appui long, le « clic » qui suit le relâchement ne doit pas ajouter un cran de plus.
+    onClick: () => { if (held.current) { held.current = false; return; } stepRef.current(); },
+  };
+}
+
 export function Stepper({ value, min, max, onChange, label }: { value: number; min: number; max: number; onChange(v: number): void; label: string }) {
+  const valueRef = useRef(value);
+  valueRef.current = value;
+  const less = useHold(() => onChange(Math.max(min, valueRef.current - 1)));
+  const more = useHold(() => onChange(Math.min(max, valueRef.current + 1)));
   return (
     <div className="stepper" role="group" aria-label={label}>
-      <button type="button" className="icon round" aria-label="Moins" disabled={value <= min} onClick={() => onChange(value - 1)}><PlusMinus plus={false} /></button>
+      <button type="button" className="icon round" aria-label="Moins" disabled={value <= min} {...less}><PlusMinus plus={false} /></button>
       <span className="value">{value}</span>
-      <button type="button" className="icon round" aria-label="Plus" disabled={value >= max} onClick={() => onChange(value + 1)}><PlusMinus plus /></button>
+      <button type="button" className="icon round" aria-label="Plus" disabled={value >= max} {...more}><PlusMinus plus /></button>
     </div>
   );
 }
