@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Dialog, PlayerGrid, RulesButton, Score, Section, Stepper, TopBar } from "./components";
-import { finishMatch, isFinished, isLobby, isPending, matchWithRound, matchWithoutLastRound, plain, ranking, renamePlayer, resumeMatch, revealResults, validName, type Player, type StoredMatch } from "../core";
+import { finishMatch, isFinished, isPending, matchWithRound, matchWithoutLastRound, plain, ranking, renamePlayer, resumeMatch, revealResults, validName, type Player, type StoredMatch } from "../core";
 import { sharingConfigured } from "../backend";
 import { GAMES, type GameDefinition, type Values } from "../games/registry";
 import { forgetGroup, loadGroups, newId, rememberGroup } from "../store";
@@ -106,7 +106,7 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
               const lead = m.rounds.length > 0 ? game.leaderId(m) : null;
               return (
                 <MatchTicket
-                  key={m.id} match={m} game={game} status={isLobby(m) ? "En attente" : "En cours"} onOpen={() => onOpen(m)} onDelete={() => setToDelete(m)}
+                  key={m.id} match={m} game={game} status="En cours" onOpen={() => onOpen(m)} onDelete={() => setToDelete(m)}
                   scores={m.players.map((p) => ({ name: p.name, total: plain(totals[p.id] ?? 0), lead: p.id === lead }))}
                 />
               );
