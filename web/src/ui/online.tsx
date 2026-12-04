@@ -19,7 +19,7 @@ export function OnlineIcon() {
 /** Bouton du salon (accueil, création, partie) ; pastille verte quand on est dans un salon. */
 export function OnlineButton({ active, onClick }: { active?: boolean; onClick(): void }) {
   return (
-    <button className="icon round plain online-btn" aria-label={active ? "Jouer à plusieurs (salon ouvert)" : "Jouer à plusieurs"} title="Jouer à plusieurs" onClick={onClick}>
+    <button className="icon round plain online-btn" aria-label={active ? "Play Party (salon ouvert)" : "Play Party"} title="Play Party" onClick={onClick}>
       <OnlineIcon />
       {active && <span className="online-dot" aria-hidden="true" />}
     </button>
@@ -73,7 +73,7 @@ function Invite({ code }: { code: string }) {
 }
 
 /**
- * Menu « Jouer à plusieurs », le même partout :
+ * Menu « Play Party », le même partout :
  * - pas de salon : « Créer un salon » ou « Rejoindre un salon » ;
  * - hôte : code, QR code, lien à copier, personnes connectées, « Fermer le salon » ;
  * - invité : personnes connectées, « Quitter le salon ».
@@ -92,7 +92,7 @@ export function OnlineMenu({ salon, pseudo, onPseudo, onCreate, onJoin, onLeave,
 
   if (!sharingConfigured)
     return (
-      <Dialog title="Jouer à plusieurs" onClose={onClose}>
+      <Dialog title="Play Party" onClose={onClose}>
         <p className="error">La connexion entre appareils n'est pas encore activée sur ce site.</p>
         <div className="buttons"><button className="btn outline" onClick={onClose}>Fermer</button></div>
       </Dialog>
@@ -143,7 +143,7 @@ export function OnlineMenu({ salon, pseudo, onPseudo, onCreate, onJoin, onLeave,
     onCreate(name);
   };
   return (
-    <Dialog title="Jouer à plusieurs" onClose={onClose}>
+    <Dialog title="Play Party" onClose={onClose}>
       <p className="hint">Joue sur plusieurs téléphones : une personne crée un salon, les autres le rejoignent avec un code ou un QR code. Ensuite l'hôte lance un jeu : chacun suit la partie en direct et peut saisir son score depuis son téléphone.</p>
       <label className="pseudo-field">
         <span className="hint">Ton pseudo</span>
