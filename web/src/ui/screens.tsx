@@ -134,7 +134,7 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
                   {!bg && !logo && <GameArt gameId={g.id} />}
                   {logo && <img className="game-logo" src={logo} alt="" aria-hidden="true" />}
                   <strong>{g.displayName}</strong>
-                  <span className="hint">{g.tagline}</span>
+                  <span className="hint">{g.tagline.split(" · ")[0]}</span>
                   {g.isNew && <span className="new-badge">Nouveau</span>}
                   {g.assistant && assistant && (
                     <span className="assistant-stamp on" title="Mode assistant activé">
