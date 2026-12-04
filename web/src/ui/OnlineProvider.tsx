@@ -7,8 +7,6 @@ import type { StoredMatch } from "../core";
 import { loadPseudo, savePseudo } from "../pseudo";
 import { loadResume, patchResume } from "../resume";
 
-export const JOINED_EVENT = "scoreboard:joined";
-
 interface OnlineApi {
   /** Dans un salon (hôte ou invité). */
   active: boolean;
@@ -88,13 +86,13 @@ export function OnlineProvider({ children, onJoinScreen }: { children: ReactNode
   // Un salon laissé ouvert à la dernière visite (appli fermée sans le fermer) et qu'on ne reprend pas : on le supprime du serveur.
   useEffect(() => { if (!loadResume().salon) void removeAbandonedSalon(); }, []);
 
-  // Invité : dès qu'on est dans le salon, on quitte l'écran « rejoindre » et on montre qui est connecté.
+  // Invité : dès qu'on est dans le salon, on montre qui est connecté (sauf si une partie est déjà lancée : on y arrive directement).
   const wasLive = useRef(false);
   useEffect(() => {
     const live = guest.kind === "live";
-    if (live && !wasLive.current) { setMenu(true); window.dispatchEvent(new Event(JOINED_EVENT)); }
+    if (live && !wasLive.current && !guest.match) setMenu(true);
     wasLive.current = live;
-  }, [guest.kind]);
+  }, [guest]);
 
   const salon: SalonView = useMemo(() => {
     if (host) {

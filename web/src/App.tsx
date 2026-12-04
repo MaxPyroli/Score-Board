@@ -9,10 +9,11 @@ import { clearDrafts, draftScope } from "./draftState";
 import { UpdateBanner, useAppUpdate } from "./pwa";
 import { HistoryScreen, HomeScreen, MatchScreen, NewMatchScreen } from "./ui/screens";
 import { JoinScreen } from "./ui/share";
-import { JOINED_EVENT, OnlineProvider, useOnline } from "./ui/OnlineProvider";
+import { OnlineProvider, useOnline } from "./ui/OnlineProvider";
 import { cleanPseudo } from "./salon";
 import { loadPseudo } from "./pseudo";
 import { presetMe } from "./me";
+import { Splash } from "./ui/Splash";
 import { codeFromHash } from "./session";
 
 type Screen =
@@ -152,18 +153,28 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
     setJoinNote(null);
     online.joinSalon(code, name);
   };
-  const screenKind = useRef(screen.kind);
-  screenKind.current = screen.kind;
   useEffect(() => {
     const open = () => nav.push({ kind: "join" });
-    const joined = () => { if (screenKind.current === "join") nav.back(); };
     window.addEventListener(OPEN_JOIN, open);
-    window.addEventListener(JOINED_EVENT, joined);
-    return () => { window.removeEventListener(OPEN_JOIN, open); window.removeEventListener(JOINED_EVENT, joined); };
+    return () => window.removeEventListener(OPEN_JOIN, open);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Salon rejoint depuis l'écran « Rejoindre » : on arrive dans la partie si elle est déjà lancée, sinon à l'accueil (le menu montre qui est là).
+  useEffect(() => {
+    if (screen.kind === "join" && join.kind === "live") {
+      if (join.match) nav.replace({ kind: "live" }); else nav.back();
+    }
+  }, [screen.kind, join.kind]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Actualisation en pleine partie d'un salon (invité) : écran de chargement le temps de se reconnecter, sans passer par l'accueil.
+  const [restoring, setRestoring] = useState(() => boot.resume.salon?.role === "guest" && boot.resume.view?.kind === "live");
+  useEffect(() => {
+    if (!restoring) return;
+    if (join.kind === "failed" || (join.kind === "live" && (join.ended || join.match !== null))) setRestoring(false);
+    const t = window.setTimeout(() => setRestoring(false), 10000);
+    return () => window.clearTimeout(t);
+  }, [restoring, join]);
   // Dès que l'hôte lance une partie dans le salon, elle s'ouvre chez les invités.
   const liveMatchId = live?.match?.id;
-  useEffect(() => { if (liveMatchId) nav.push({ kind: "live" }); }, [liveMatchId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (liveMatchId && screen.kind !== "live" && screen.kind !== "join") nav.push({ kind: "live" }); }, [liveMatchId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (screen.kind === "live" && !liveMatchId) nav.back(); }, [screen.kind, liveMatchId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Mémorise l'écran courant pour le rouvrir après une actualisation.
@@ -171,6 +182,7 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
     patchResume({
       view: screen.kind === "match" ? { kind: "match", matchId: screen.matchId }
         : screen.kind === "round" ? { kind: "round", matchId: screen.matchId, index: screen.index }
+        : screen.kind === "live" ? { kind: "live" }
         : undefined,
     });
   }, [screen]);
@@ -199,6 +211,8 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
     window.addEventListener("hashchange", openFromHash);
     return () => window.removeEventListener("hashchange", openFromHash);
   }, [openFromHash]);
+
+  if (restoring) return <Splash message="Reconnexion au salon…" />;
 
   if (screen.kind === "home")
     return (
