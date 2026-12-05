@@ -832,3 +832,27 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
   .ticket-frame { flex: 1; height: auto; min-height: 0; border-radius: 0; }
   .ticket-dialog .buttons { padding: 0 10px; }
 }
+
+/* ---- Écran-titre à l'ouverture ---- */
+.title-screen { position: relative; min-height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+  background: linear-gradient(160deg, #878300 0%, #6e6a00 55%, #5f5c02 100%); color: #fffbe0; }
+.title-bg i { position: absolute; border-radius: 18px; background: rgba(255, 251, 224, .09); border: 2px solid rgba(255, 251, 224, .14); animation: title-float 9s ease-in-out infinite; }
+.title-bg i:nth-child(1) { width: 70px; height: 100px; left: 8%; top: 12%; transform: rotate(-14deg); }
+.title-bg i:nth-child(2) { width: 54px; height: 54px; right: 10%; top: 9%; border-radius: 50%; animation-delay: -2s; }
+.title-bg i:nth-child(3) { width: 80px; height: 110px; right: 6%; top: 34%; transform: rotate(16deg); animation-delay: -4s; }
+.title-bg i:nth-child(4) { width: 46px; height: 46px; left: 6%; bottom: 22%; border-radius: 12px; transform: rotate(22deg); animation-delay: -6s; }
+.title-bg i:nth-child(5) { width: 64px; height: 90px; left: 40%; bottom: 7%; transform: rotate(-8deg); animation-delay: -3s; }
+@keyframes title-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14px; } }
+.title-main { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 34px; padding: 28px var(--gutter, 16px); max-width: 520px; width: 100%; margin: 0 auto; }
+.title-logo { text-align: center; }
+.title-meeple { display: inline-block; animation: splash-bob 2.4s ease-in-out infinite; }
+.title-meeple .meeple { width: 84px; height: 84px; color: #fffbe0; filter: drop-shadow(0 5px 0 rgba(0, 0, 0, .25)); }
+.title-logo h1 { margin: 8px 0 4px; font-size: 2.3rem; letter-spacing: .01em; text-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
+.title-tag { margin: 0; opacity: .85; font-size: .95rem; }
+.title-buttons { display: flex; flex-direction: column; gap: 14px; }
+.title-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 16px 18px; text-align: left; background: #fffbe0; color: #4d4a02; }
+.title-btn.primary { background: #ffe18a; color: #4a3200; }
+.title-btn strong { font-size: 1.15rem; display: inline-flex; align-items: center; gap: 8px; }
+.title-btn span { font-size: .85rem; opacity: .8; font-weight: 500; }
+.title-foot { position: relative; text-align: center; padding: 12px 0 calc(env(safe-area-inset-bottom) + 14px); font-size: .8rem; opacity: .7; }
+@media (prefers-reduced-motion: reduce) { .title-bg i, .title-meeple { animation: none; } }
