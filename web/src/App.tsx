@@ -14,6 +14,7 @@ import { cleanPseudo } from "./salon";
 import { loadPseudo } from "./pseudo";
 import { presetMe } from "./me";
 import { Splash } from "./ui/Splash";
+import { TitleScreen } from "./ui/TitleScreen";
 import { codeFromHash } from "./session";
 
 type Screen =
@@ -165,6 +166,8 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
     }
   }, [screen.kind, join.kind]); // eslint-disable-line react-hooks/exhaustive-deps
   // Actualisation en pleine partie d'un salon (invité) : écran de chargement le temps de se reconnecter, sans passer par l'accueil.
+  const [showTitle, setShowTitle] = useState(() => !boot.screen && !(boot.resume.salon?.role === "guest" && boot.resume.view?.kind === "live"));
+  useEffect(() => { if (screen.kind !== "home") setShowTitle(false); }, [screen.kind]);
   const [restoring, setRestoring] = useState(() => boot.resume.salon?.role === "guest" && boot.resume.view?.kind === "live");
   useEffect(() => {
     if (!restoring) return;
@@ -213,6 +216,17 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
   }, [openFromHash]);
 
   if (restoring) return <Splash message="Reconnexion au salon…" />;
+
+  // Écran-titre à l'ouverture (sauf si on retourne directement dans une partie après une actualisation).
+  if (showTitle && screen.kind === "home")
+    return (
+      <TitleScreen
+        matches={matches}
+        onNew={() => setShowTitle(false)}
+        onList={() => setShowTitle(false)}
+        onResume={(m) => { setShowTitle(false); nav.push({ kind: "match", matchId: m.id }); }}
+      />
+    );
 
   if (screen.kind === "home")
     return (
