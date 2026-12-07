@@ -8,3 +8,12 @@ export function cleanPseudo(raw: string): string | null {
   const s = raw.trim().replace(/\s+/g, " ");
   return s && s.length <= MAX_PSEUDO ? s : null;
 }
+
+/** Qui est arrivé et qui est parti entre deux relevés des membres du salon (cet appareil n'est jamais annoncé). */
+export function diffMembers(prev: ReadonlyMap<string, string>, now: readonly { uid: string; name: string; you: boolean }[]): { joined: string[]; left: string[] } {
+  const nowIds = new Set(now.map((m) => m.uid));
+  return {
+    joined: now.filter((m) => !m.you && !prev.has(m.uid)).map((m) => m.name),
+    left: [...prev].filter(([uid]) => !nowIds.has(uid)).map(([, name]) => name),
+  };
+}

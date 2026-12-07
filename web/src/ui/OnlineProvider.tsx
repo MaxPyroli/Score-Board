@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { OnlineMenu, type SalonView } from "./online";
-import { cleanPseudo } from "../salon";
+import { cleanPseudo, diffMembers } from "../salon";
 import { HostSession, SpectatorSession, rememberHostedSalon, removeAbandonedSalon, type HostInfo, type JoinState, type Member } from "../session";
 import type { ClaimData } from "../backend";
 import type { StoredMatch } from "../core";
@@ -38,6 +38,10 @@ const Ctx = createContext<OnlineApi>({
 });
 export const useOnline = () => useContext(Ctx);
 
+const NOTE_MS = 4500;
+/** Après l'ouverture ou l'arrivée dans un salon, les premiers relevés ne sont pas annoncés (la liste se remplit peu à peu). */
+const SETTLE_MS = 2500;
+
 /**
  * Le salon : la connexion entre appareils, indépendante des jeux. Un seul à la fois (hôte ou invité).
  * Fournit le bouton unique (via `useOnline`) et affiche le menu de connexion par-dessus n'importe quel écran.
@@ -49,6 +53,17 @@ export function OnlineProvider({ children, onJoinScreen }: { children: ReactNode
   const [guest, setGuest] = useState<JoinState>(idle);
   const [menu, setMenu] = useState(false);
   const [pseudo, setPseudoState] = useState(loadPseudo);
+  // Notifications en haut de l'écran : quelqu'un rejoint ou quitte le salon.
+  const [notes, setNotes] = useState<{ id: number; text: string }[]>([]);
+  const noteId = useRef(0);
+  const notify = useCallback((text: string) => {
+    const id = ++noteId.current;
+    setNotes((all) => [...all.slice(-2), { id, text }]);
+    try { navigator.vibrate?.(60); } catch { /* sans importance */ }
+    window.setTimeout(() => setNotes((all) => all.filter((n) => n.id !== id)), NOTE_MS);
+  }, []);
+  const prevMembers = useRef<Map<string, string> | null>(null);
+  const settleUntil = useRef(0);
   const setPseudo = (v: string) => { setPseudoState(v); const c = cleanPseudo(v); if (c) savePseudo(c); };
 
   const leave = useCallback(() => {
@@ -94,6 +109,19 @@ export function OnlineProvider({ children, onJoinScreen }: { children: ReactNode
     wasLive.current = live;
   }, [guest]);
 
+  const members = host ? host.members : guest.kind === "live" ? guest.members : null;
+  const closed = guest.kind === "live" && guest.ended;
+  useEffect(() => {
+    if (!members) { prevMembers.current = null; settleUntil.current = 0; return; }
+    const prev = prevMembers.current;
+    prevMembers.current = new Map(members.map((m) => [m.uid, m.name]));
+    if (!prev) { settleUntil.current = Date.now() + SETTLE_MS; return; }
+    if (closed || Date.now() < settleUntil.current) return;
+    const { joined, left } = diffMembers(prev, members);
+    for (const n of joined) notify(`${n} a rejoint le salon`);
+    for (const n of left) notify(`${n} a quitté le salon`);
+  }, [members, closed, notify]);
+
   const salon: SalonView = useMemo(() => {
     if (host) {
       if (host.status === "error") return { kind: "failed", role: "host", reason: "host" };
@@ -123,6 +151,16 @@ export function OnlineProvider({ children, onJoinScreen }: { children: ReactNode
   return (
     <Ctx.Provider value={api}>
       {children}
+      {notes.length > 0 && (
+        <div className="notify-stack" aria-live="polite">
+          {notes.map((n) => (
+            <button key={n.id} className="notify" onClick={() => { setNotes((all) => all.filter((x) => x.id !== n.id)); setMenu(true); }}>
+              <span className="online-dot inline" aria-hidden="true" />
+              <span>{n.text}</span>
+            </button>
+          ))}
+        </div>
+      )}
       {menu && (
         <OnlineMenu
           salon={salon} pseudo={pseudo} onPseudo={setPseudo}

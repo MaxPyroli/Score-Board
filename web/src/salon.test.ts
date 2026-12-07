@@ -60,3 +60,16 @@ describe("Salon abandonné", () => {
     expect(parseSalon(JSON.stringify({ v: 1, type: "salon", host: "h", match: null }))?.at).toBeNull();
   });
 });
+
+import { diffMembers } from "./salon";
+
+describe("Salon : qui arrive, qui part", () => {
+  const m = (uid: string, name: string, you = false) => ({ uid, name, you });
+  it("annonce les nouveaux (sauf soi) et les partis", () => {
+    const prev = new Map([["h", "Léo"], ["a", "Léa"]]);
+    expect(diffMembers(prev, [m("h", "Léo"), m("a", "Léa"), m("t", "Tom")])).toEqual({ joined: ["Tom"], left: [] });
+    expect(diffMembers(prev, [m("h", "Léo", true)])).toEqual({ joined: [], left: ["Léa"] });
+    expect(diffMembers(prev, [m("h", "Léo"), m("a", "Léa"), m("me", "Moi", true)])).toEqual({ joined: [], left: [] });
+    expect(diffMembers(new Map(), [])).toEqual({ joined: [], left: [] });
+  });
+});
