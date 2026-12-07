@@ -892,3 +892,4 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
   .home-screen .games { grid-template-columns: repeat(3, 1fr); }
   .home-screen .list { grid-template-columns: repeat(3, 1fr); }
 }
+.invite-share { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px; }

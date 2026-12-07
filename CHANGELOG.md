@@ -3,6 +3,7 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
+- Play Party : bouton « Partager l'invitation » qui ouvre le menu de partage du téléphone (messages, WhatsApp…) avec le code et le lien du salon.
 - Ordinateur et tablette : la liste des jeux et les parties en cours s'affichent en grille (2 ou 3 colonnes) sur une page plus large.
 - Play Party : une notification en haut de l'écran quand quelqu'un rejoint ou quitte le salon (avec une petite vibration sur Android).
 - Écran-titre à l'ouverture de l'appli : « Nouvelle partie », « Reprendre ma partie » (si une est en cours) et « Play Party ». Pas affiché quand on actualise en pleine partie. Plein écran et plus grand sur ordinateur.
