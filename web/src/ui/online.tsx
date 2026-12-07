@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Dialog } from "./components";
+import { ShareIcon } from "./PlusMinus";
 import { MAX_PSEUDO, cleanPseudo } from "../salon";
 import type { FailReason, Member } from "../session";
 import { joinUrl } from "../session";
@@ -62,11 +63,17 @@ function Invite({ code }: { code: string }) {
   const copy = async () => {
     try { await navigator.clipboard.writeText(joinUrl(code)); setCopied(true); window.setTimeout(() => setCopied(false), 2000); } catch { /* sans importance */ }
   };
+  // Menu « Partager » du téléphone (messages, WhatsApp…) quand l'appareil le permet.
+  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  const share = async () => {
+    try { await navigator.share({ title: "Score Board", text: `Rejoins mon salon Score Board : code ${code}`, url: joinUrl(code) }); } catch { /* partage annulé */ }
+  };
   return (
     <div className="invite">
       <p className="hint">Sur l'autre téléphone : touche le bouton à ondes en haut à droite, puis « Rejoindre un salon » avec ce code ou ce QR code.</p>
       <div className="code">{code}</div>
       {qr && <img className="qr" src={qr} alt={`QR code du salon ${code}`} width={200} height={200} />}
+      {canShare && <button className="btn full invite-share" onClick={share}><ShareIcon /> Partager l'invitation</button>}
       <button className="btn outline full" onClick={copy}>{copied ? "Lien copié ✓" : "Copier le lien"}</button>
     </div>
   );
@@ -128,7 +135,7 @@ export function OnlineMenu({ salon, pseudo, onPseudo, onCreate, onJoin, onLeave,
         {salon.role === "host" && <Invite code={salon.code} />}
         <h3 className="members-title">Connectés · {salon.members.length}</h3>
         <MemberList members={salon.members} />
-        <p className="hint">Bientôt : choisir un jeu sur l'accueil pour le lancer avec tout le monde.</p>
+        <p className="hint">{salon.role === "host" ? "Ferme ce menu, puis choisis un jeu sur l'accueil : il se lance avec tout le monde." : "L'hôte choisit le jeu : la partie s'ouvrira toute seule sur ton téléphone."}</p>
         <div className="buttons">
           <button className="btn outline" onClick={onClose}>Fermer</button>
           <button className="btn danger" onClick={onLeave}>{salon.role === "host" ? "Fermer le salon" : "Quitter le salon"}</button>
