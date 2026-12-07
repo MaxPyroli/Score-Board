@@ -879,3 +879,16 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
   .title-btn span { font-size: .95rem; }
   .title-bg i:nth-child(1) { left: 14%; } .title-bg i:nth-child(3) { right: 12%; } .title-bg i:nth-child(2) { right: 22%; }
 }
+
+/* Liste des jeux sur ordinateur et tablette : page plus large, jeux en grille (2 colonnes, puis 3) */
+@media (min-width: 900px) {
+  .home-screen { max-width: 1040px; }
+  .home-screen .games { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .home-screen .game { min-height: 120px; }
+  .home-screen .list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+}
+@media (min-width: 1280px) {
+  .home-screen { max-width: 1240px; }
+  .home-screen .games { grid-template-columns: repeat(3, 1fr); }
+  .home-screen .list { grid-template-columns: repeat(3, 1fr); }
+}

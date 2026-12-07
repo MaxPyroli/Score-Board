@@ -86,7 +86,7 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
   const ongoing = matches.filter((m) => !isFinished(m));
   const finishedCount = matches.length - ongoing.length;
   return (
-    <div className="screen">
+    <div className="screen home-screen">
       <TopBar title={<><Meeple />Score Board</>} actions={<OnlineButton active={online.active} onClick={online.open} />} />
       <main className="content">
         {online.active && (
