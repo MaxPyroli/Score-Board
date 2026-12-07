@@ -4,7 +4,7 @@ Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnal
 
 ## v0.021 · 3 déc. 2026
 - Play Party : une notification en haut de l'écran quand quelqu'un rejoint ou quitte le salon (avec une petite vibration sur Android).
-- Écran-titre à l'ouverture de l'appli : « Nouvelle partie », « Reprendre ma partie » (si une est en cours) et « Play Party ». Pas affiché quand on actualise en pleine partie.
+- Écran-titre à l'ouverture de l'appli : « Nouvelle partie », « Reprendre ma partie » (si une est en cours) et « Play Party ». Pas affiché quand on actualise en pleine partie. Plein écran et plus grand sur ordinateur.
 - Écran de chargement au démarrage (plus de page blanche), et un invité de salon qui actualise la page en pleine partie retrouve sa partie sans passer par l'accueil. Rejoindre un salon dont la partie est déjà lancée ouvre directement la partie.
 - Compteur libre : de 1 à 99 joueurs. Un appui long sur « + » ou « − » fait défiler le nombre de joueurs plus vite.
 - « Signaler un problème » et « Proposer un jeu » ouvrent notre formulaire directement dans l'appli (plus de renvoi vers GitHub).
