@@ -834,7 +834,7 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
 }
 
 /* ---- Écran-titre à l'ouverture ---- */
-.title-screen { position: relative; min-height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+.title-screen { position: relative; min-height: 100dvh; width: 100%; max-width: none; margin: 0; display: flex; flex-direction: column; overflow: hidden;
   background: linear-gradient(160deg, #878300 0%, #6e6a00 55%, #5f5c02 100%); color: #fffbe0; }
 .title-bg i { position: absolute; border-radius: 18px; background: rgba(255, 251, 224, .09); border: 2px solid rgba(255, 251, 224, .14); animation: title-float 9s ease-in-out infinite; }
 .title-bg i:nth-child(1) { width: 70px; height: 100px; left: 8%; top: 12%; transform: rotate(-14deg); }
@@ -867,3 +867,15 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
 .notify span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @keyframes notify-in { from { transform: translateY(-140%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .notify { animation: none; } }
+
+/* Écran-titre sur ordinateur et tablette : plein écran, plus grand */
+@media (min-width: 900px) {
+  .title-main { max-width: 600px; gap: 44px; }
+  .title-meeple .meeple { width: 120px; height: 120px; }
+  .title-logo h1 { font-size: 3.4rem; margin-top: 12px; }
+  .title-tag { font-size: 1.15rem; }
+  .title-btn { padding: 20px 24px; }
+  .title-btn strong { font-size: 1.3rem; }
+  .title-btn span { font-size: .95rem; }
+  .title-bg i:nth-child(1) { left: 14%; } .title-bg i:nth-child(3) { right: 12%; } .title-bg i:nth-child(2) { right: 22%; }
+}
