@@ -445,6 +445,23 @@ export function NewMatchScreen({ game, onBack, onStart, salonPlayers }: {
 
 // ---------------------------------------------------------------- Partie
 
+/** Au-delà de ce nombre de joueurs, le tableau est classé, réduit aux meilleurs et collé en haut de l'écran. */
+const BIG_FIELD = 12;
+const BIG_FIELD_SHOWN = 8;
+
+/** Hauteur de la barre du haut (pour coller le tableau juste dessous). */
+function useTopbarHeight(active: boolean): number {
+  const [h, setH] = useState(64);
+  useEffect(() => {
+    if (!active) return;
+    const measure = () => { const el = document.querySelector(".topbar"); if (el) setH(Math.round(el.getBoundingClientRect().height)); };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [active]);
+  return h;
+}
+
 export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onChange, onDelete, onReplay, readOnly, title, note, sharing, onShare, askWho, online, onClaim, entries, onHostEntries, taken, ended }: {
   match: StoredMatch;
   game: GameDefinition;
@@ -496,6 +513,10 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
     timer.current = window.setTimeout(() => setUndone(null), 6000);
   };
   const compact = match.players.length > 6;
+  // Plus de 12 joueurs : tableau classé par score, réduit aux meilleurs et collé en haut ; « Voir tout » le déplie.
+  const bigField = match.players.length > BIG_FIELD;
+  const [showAll, setShowAll] = useState(false);
+  const topbarHeight = useTopbarHeight(bigField);
 
   // « Qui suis-je ? » et fin de partie
   const [me, setMe] = useMe(match);
@@ -585,12 +606,18 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
       {rulesOpen && <RulesSheet gameId={game.id} focus={game.id === "free" ? `mode-${modeOf(match.settings)}` : undefined} onClose={() => setRulesOpen(false)} />}
       <main className="content">
         <div
-          className={`card board ${compact ? "compact" : match.players.length > 4 ? "mid" : ""} ${gameImage(game.id, "bg") ? "has-bg" : ""}`}
-          style={gameImage(game.id, "bg") ? ({ "--bg-url": `url("${gameImage(game.id, "bg")}")` } as React.CSSProperties) : undefined}
+          className={`card board ${compact ? "compact" : match.players.length > 4 ? "mid" : ""} ${gameImage(game.id, "bg") ? "has-bg" : ""} ${bigField && !showAll ? "pinned" : ""}`}
+          style={{
+            ...(gameImage(game.id, "bg") ? { "--bg-url": `url("${gameImage(game.id, "bg")}")` } : {}),
+            ...(bigField ? { "--topbar-h": `${topbarHeight}px` } : {}),
+          } as React.CSSProperties}
         >
           {!gameImage(game.id, "bg") && <GameArt gameId={game.id} className="board-art" />}
           {/* Un seul tableau (nom au-dessus du score) : à beaucoup de joueurs, il passe sur plusieurs lignes sans décaler noms et scores. */}
-          <PlayerGrid players={match.players} className={match.players.length > 6 ? "many" : ""}>
+          <PlayerGrid
+            players={bigField ? ranked.map((r) => r.player).slice(0, showAll ? undefined : BIG_FIELD_SHOWN) : match.players}
+            className={match.players.length > 6 ? "many" : ""}
+          >
             {(p) => (
               <>
                 {lead && <span className="crown-slot" aria-hidden={p.id !== lead}>{p.id === lead && <Crown />}</span>}
@@ -606,6 +633,11 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
               </>
             )}
           </PlayerGrid>
+          {bigField && (
+            <button type="button" className="board-more" onClick={() => setShowAll((v) => !v)}>
+              {showAll ? "Réduire le tableau ▴" : `Voir les ${match.players.length} joueurs ▾`}
+            </button>
+          )}
         </div>
         {note}
         <div className="board-info">
