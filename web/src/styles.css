@@ -118,7 +118,9 @@ button.card { text-align: left; width: 100%; }
 .board.mid .score.big { --fs: 1.3rem; }
 .board.compact .score.big { --fs: 1.05rem; }
 /* Beaucoup de joueurs : plusieurs lignes, avec un peu d'air entre elles. */
-.grid.many { row-gap: 12px; }
+.grid.many { row-gap: 4px; }
+.grid.many .crown-slot { height: 14px; }
+.board .grid.many .score.big { margin-top: 0; padding-top: 2px; padding-bottom: 2px; }
 .grid.many .name { font-size: .78rem; }
 .board .grid.many .score.big { --fs: 1.25rem; }
 /* Le jeton s'adapte à la largeur de sa case : plus le score est long, plus le chiffre rétrécit (jamais de débordement). */
