@@ -954,3 +954,6 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
 .board .grid.many .score.big { --fs: 1.5rem; padding-top: 1px; padding-bottom: 1px; }
 .board { padding-top: 18px; }
 .grid.many { row-gap: 10px; }
+
+/* Tous les boutons clairs (contours, ronds, choix) ont le même fond blanc. */
+.btn.outline, .icon.round, .chip:not(.on), .card.choice:not(.on) { background: var(--surface); }
