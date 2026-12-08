@@ -3,14 +3,35 @@ import { useState } from "react";
 import { parseScore, type StoredMatch } from "../core";
 import type { GameDefinition } from "../games/registry";
 import { tryBuildRound, type Entries, type Entry } from "../guestEntry";
+import { emptyFlip7Entry, entryScore } from "../games/flip7";
+import { Flip7Sheet } from "./Flip7Cards";
+
+/** Flip 7 : le score se compte avec les cartes (même fenêtre que sur l'écran de la partie), puis remplit le champ. */
+const hasCards = (game: GameDefinition) => game.id === "flip7";
+function CountCardsButton({ name, onScore }: { name: string; onScore(score: number): void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="btn outline small" onClick={() => setOpen(true)}>Compter les cartes</button>
+      {open && (
+        <Flip7Sheet
+          name={name} initial={emptyFlip7Entry()} onClose={() => setOpen(false)}
+          onSave={(e) => { const sc = entryScore(e); if (sc !== null) onScore(sc); setOpen(false); }}
+        />
+      )}
+    </>
+  );
+}
 
 /** Champ « mon score » avec bouton de signe (+ par défaut, − au toucher) : renvoie le texte signé (« -3 »). */
-function ScoreField({ onSubmit, withFinisher, allowNegative, submitLabel, compact }: {
+function ScoreField({ onSubmit, withFinisher, allowNegative, submitLabel, compact, cardsName }: {
   onSubmit(entry: Entry): void;
   withFinisher: boolean;
   allowNegative: boolean;
   submitLabel: string;
   compact?: boolean;
+  /** Flip 7 : nom du joueur pour compter ses cartes. */
+  cardsName?: string;
 }) {
   const [text, setText] = useState("");
   const [neg, setNeg] = useState(false);
@@ -32,6 +53,7 @@ function ScoreField({ onSubmit, withFinisher, allowNegative, submitLabel, compac
           A terminé
         </button>
       )}
+      {cardsName !== undefined && <CountCardsButton name={cardsName} onScore={(sc) => { setNeg(false); setText(String(sc)); }} />}
       <button type="button" className="btn small" disabled={!valid} onClick={() => onSubmit({ score: signed, finisher })}>{submitLabel}</button>
     </div>
   );
@@ -64,7 +86,7 @@ export function GuestEntryCard({ match, game, meId, entries, mine, onSubmit, onW
           <button type="button" className="link" onClick={onWithdraw}>Modifier</button>
         </div>
       ) : (
-        <ScoreField onSubmit={onSubmit} withFinisher={cfg.finisher} allowNegative={cfg.allowNegative} submitLabel="Envoyer" />
+        <ScoreField onSubmit={onSubmit} withFinisher={cfg.finisher} allowNegative={cfg.allowNegative} submitLabel="Envoyer" cardsName={hasCards(game) ? name : undefined} />
       )}
       <span className="hint">{waitingText(match, entries) ?? "Tout le monde a saisi : la manche va s'ajouter."}</span>
     </div>
@@ -118,6 +140,7 @@ export function HostEntryPanel({ match, game, entries, online, onEntries }: {
                   className="field" inputMode="decimal" autoComplete="off" placeholder={waitsForGuest ? "attend" : "0"} aria-label={`Score de ${p.name}`}
                   value={d?.text ?? ""} onChange={(ev) => set(p.id, { text: ev.target.value })}
                 />
+                {hasCards(game) && <CountCardsButton name={p.name} onScore={(sc) => set(p.id, { text: String(sc), neg: false })} />}
                 {cfg.finisher && (
                   <button type="button" className={`chip ${d?.finisher ? "on" : ""}`} aria-pressed={!!d?.finisher} onClick={() => set(p.id, { finisher: !d?.finisher })}>A terminé</button>
                 )}
