@@ -958,15 +958,8 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
 /* Tous les boutons clairs (contours, ronds, choix) ont le même fond blanc. */
 .btn.outline, .icon.round, .chip:not(.on), .card.choice:not(.on) { background: var(--surface); }
 
-/* Trois tailles de boutons, toujours en pilule parfaite : S (petit), M (normal), L (grand). Plus de rayons ni de hauteurs sur mesure. */
-:root { --btn-s: 38px; --btn-m: 48px; --btn-l: 58px; }
-.btn, .chip, .fab { border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; line-height: 1.15; }
-.btn { min-height: var(--btn-m); padding: 6px 24px; }
-.btn.small, .chip { min-height: var(--btn-s); padding: 4px 16px; }
-.chip.sign { width: var(--btn-s); padding: 0; }
-.big-btn, .fab { min-height: var(--btn-l); padding: 8px 30px; }
-.btn.title-btn { border-radius: 22px; padding: 16px 18px; align-items: flex-start; justify-content: flex-start; text-align: left; gap: 2px; }
-.f7-bustbtn { border-radius: 50%; }
-
 /* Puces à 1 ou 2 caractères (0, 1, 2, 3…) : un rond parfait. */
-.chip.short { width: var(--btn-s); min-width: var(--btn-s); padding: 0; }
+.chip.short { width: 40px; min-width: 40px; padding: 0; }
+
+/* Barre du haut : le bouton « Règles » a la même hauteur que les boutons ronds. */
+.topbar .btn.small.rules-btn { height: 42px; min-height: 42px; padding-top: 0; padding-bottom: 0; display: inline-flex; align-items: center; justify-content: center; }
