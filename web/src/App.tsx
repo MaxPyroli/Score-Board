@@ -215,6 +215,16 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
     return () => window.removeEventListener("hashchange", openFromHash);
   }, [openFromHash]);
 
+  // Hôte d'un salon : la partie qu'il ouvre est partagée avec le salon (la précédente cesse de l'être).
+  const openedId = screen.kind === "match" || screen.kind === "round" ? screen.matchId : null;
+  const hostReady = online.host?.status === "sharing";
+  const sharedId = online.host?.matchId ?? null;
+  useEffect(() => {
+    if (!hostReady || !openedId || openedId === sharedId) return;
+    const m = matches.find((x) => x.id === openedId);
+    if (m) online.publish(m);
+  }, [hostReady, openedId]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (restoring) return <Splash message="Reconnexion au salon…" />;
 
   // Écran-titre à l'ouverture (sauf si on retourne directement dans une partie après une actualisation).
@@ -311,7 +321,6 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
         }}
         onDelete={() => { nav.back(); if (host?.matchId === match.id) stopSharing(); remove(match.id); }}
         sharing={host?.matchId === match.id ? { code: host.code, viewers: host.viewers } : null}
-        onShare={online.host && host?.matchId !== match.id ? () => online.publish(match) : undefined}
         online={host?.matchId === match.id ? host.online : null}
         onClaim={(d) => online.claimHost(d)}
         entries={(() => {
