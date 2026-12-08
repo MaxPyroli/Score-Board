@@ -957,3 +957,13 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
 
 /* Tous les boutons clairs (contours, ronds, choix) ont le même fond blanc. */
 .btn.outline, .icon.round, .chip:not(.on), .card.choice:not(.on) { background: var(--surface); }
+
+/* Trois tailles de boutons, toujours en pilule parfaite : S (petit), M (normal), L (grand). Plus de rayons ni de hauteurs sur mesure. */
+:root { --btn-s: 38px; --btn-m: 48px; --btn-l: 58px; }
+.btn, .chip, .fab { border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; line-height: 1.15; }
+.btn { min-height: var(--btn-m); padding: 6px 24px; }
+.btn.small, .chip { min-height: var(--btn-s); padding: 4px 16px; }
+.chip.sign { width: var(--btn-s); padding: 0; }
+.big-btn, .fab { min-height: var(--btn-l); padding: 8px 30px; }
+.btn.title-btn { border-radius: 22px; padding: 16px 18px; align-items: flex-start; justify-content: flex-start; text-align: left; gap: 2px; }
+.btn.small.rules-btn, .f7-bustbtn { border-radius: 50%; }
