@@ -7,12 +7,13 @@ import type { FailReason, Member } from "../session";
 import { joinUrl } from "../session";
 import { sharingConfigured } from "../backend";
 
-/** Symbole de connexion (ondes) : le même partout pour tout ce qui touche à la connexion entre appareils. */
+/** Symbole de Play Party : un point central entouré d'ondes (même symbole partout : boutons, écran-titre, menu). */
 export function OnlineIcon() {
   return (
-    <svg className="glyph" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">
-      <circle cx="12" cy="18.5" r="2.3" fill="currentColor" />
-      <path d="M7.2 14.2a6.8 6.8 0 0 1 9.6 0M3.6 10.6a11.9 11.9 0 0 1 16.8 0" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+    <svg className="glyph" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+      <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" />
+      <path d="M7.4 7.4a9 9 0 0 0 0 9.2M16.6 7.4a9 9 0 0 1 0 9.2" />
+      <path d="M4.4 4.6a13.4 13.4 0 0 0 0 14.8M19.6 4.6a13.4 13.4 0 0 1 0 14.8" />
     </svg>
   );
 }

@@ -89,16 +89,40 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
     <div className="screen home-screen">
       <TopBar title={<><Meeple />Score Board</>} actions={<OnlineButton active={online.active} onClick={online.open} />} />
       <main className="content">
-        {online.active && (
-          <div className="card salon-banner">
-            <button className="salon-info" onClick={online.open}>
-              <span className="online-dot inline" aria-hidden="true" />
-              <strong>Salon</strong>
-              <span className="hint">{online.members.length} connecté{online.members.length > 1 ? "s" : ""}</span>
-            </button>
-            {onOpenLive && <button className="btn small" onClick={onOpenLive}>Retourner à la partie</button>}
-          </div>
-        )}
+        {online.active && (() => {
+          // Play Party : la connexion et les personnes ; la partie partagée est celle que l'hôte a ouverte.
+          const sharedMatch = online.host ? matches.find((m) => m.id === online.host?.matchId) : online.guest.kind === "live" ? online.guest.match : null;
+          const sharedGame = sharedMatch ? GAMES.find((g) => g.id === sharedMatch.moduleId) : undefined;
+          return (
+            <Section title="Play Party">
+              <div className="card salon-banner">
+                <div className="salon-head">
+                  <button className="salon-info" onClick={online.open}>
+                    <span className="online-dot inline" aria-hidden="true" />
+                    <strong>{online.host ? "Ton salon" : "Salon"}</strong>
+                    <span className="hint">{online.members.length} connecté{online.members.length > 1 ? "s" : ""}</span>
+                  </button>
+                  <button className="btn outline small" onClick={online.open}>{online.host ? "Inviter" : "Menu"}</button>
+                </div>
+                <span className="ticket-members" aria-label="Connectés au salon">
+                  {online.members.map((m) => (
+                    <span key={m.uid} className="ticket-member"><i className="online-dot inline" aria-hidden="true" />{m.name}{m.host && <small>hôte</small>}{m.you && <small>toi</small>}</span>
+                  ))}
+                </span>
+                {online.host ? (
+                  <p className="hint salon-status">
+                    {sharedGame ? <>Partagée avec le salon : <strong>{sharedGame.displayName}</strong>. Ouvre une autre partie pour la partager à la place.</>
+                      : "Ouvre une de tes parties, ou lances-en une nouvelle : elle est partagée avec tout le monde."}
+                  </p>
+                ) : sharedGame && onOpenLive ? (
+                  <button className="btn small salon-join" onClick={onOpenLive}>Rejoindre la partie : {sharedGame.displayName}</button>
+                ) : (
+                  <p className="hint salon-status">L'hôte n'a pas encore ouvert de partie : elle s'ouvrira toute seule.</p>
+                )}
+              </div>
+            </Section>
+          );
+        })()}
         {ongoing.length > 0 && (
         <Section title="Parties en cours">
           <div className="list">
@@ -109,7 +133,7 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
               const lead = m.rounds.length > 0 ? game.leaderId(m) : null;
               return (
                 <MatchTicket
-                  key={m.id} match={m} game={game} status="En cours" onOpen={() => onOpen(m)} onDelete={() => setToDelete(m)}
+                  key={m.id} match={m} game={game} status={m.id === online.host?.matchId ? "En ligne" : "En cours"} onOpen={() => onOpen(m)} onDelete={() => setToDelete(m)}
                   scores={m.players.map((p) => ({ name: p.name, total: plain(totals[p.id] ?? 0), lead: p.id === lead }))}
                 />
               );
@@ -518,7 +542,6 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
     return () => window.clearTimeout(t);
   }, [pendingName, myName]);
   // L'hôte qui lance le partage dit d'abord quel joueur il est (pour apparaître connecté).
-  useEffect(() => { if (sharing && !readOnly && me === undefined) setPickerOpen(true); }, [!!sharing]); // eslint-disable-line react-hooks/exhaustive-deps
   const submitName = (raw: string) => {
     if (me === undefined || me === null) return;
     const name = validName(match, me, raw);

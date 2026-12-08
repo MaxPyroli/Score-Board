@@ -893,3 +893,19 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
   .home-screen .list { grid-template-columns: repeat(3, 1fr); }
 }
 .invite-share { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px; }
+
+/* ---- Parties en cours : la fiche du salon (Play Party) et ses connectés ---- */
+[data-game="salon"] { --g1: #2fae6a; --g2: #14703c; --primary-soft: #d8f3e3; }
+.ticket-party { font-size: 1.1rem; color: var(--primary, inherit); }
+.ticket-members { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.ticket-member { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 600; opacity: .92; }
+.ticket-member small { font-size: .65rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--primary); }
+.ticket-score .online-dot.inline { margin-right: 2px; }
+
+/* Play Party sur l'accueil : le salon et ses connectés, à part des parties */
+.salon-banner { flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 4px; }
+.salon-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.salon-status { margin: 2px 0 0; }
+.salon-join { align-self: flex-start; }
+.salon-banner .ticket-members { gap: 6px 16px; }
+.title-btn .glyph { font-size: 1.35em; }

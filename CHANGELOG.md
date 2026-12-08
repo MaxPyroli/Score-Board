@@ -3,6 +3,8 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
+- Play Party : nouvelle icône (un point entouré d'ondes) à la place du symbole wifi.
+- Play Party : un bloc « Play Party » à part sur l'accueil (le salon et les personnes connectées). La partie partagée est simplement celle que l'hôte ouvre : ouvrir une de ses parties pendant un salon la partage avec tout le monde ; sa fiche porte alors l'étiquette « En ligne ».
 - Play Party : bouton « Partager l'invitation » qui ouvre le menu de partage du téléphone (messages, WhatsApp…) avec le code et le lien du salon.
 - Ordinateur et tablette : la liste des jeux et les parties en cours s'affichent en grille (2 ou 3 colonnes) sur une page plus large.
 - Play Party : une notification en haut de l'écran quand quelqu'un rejoint ou quitte le salon (avec une petite vibration sur Android).
