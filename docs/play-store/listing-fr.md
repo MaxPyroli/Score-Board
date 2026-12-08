@@ -27,7 +27,7 @@ Partage une partie avec un code à 4 caractères ou un QR code : les autres joue
 
 Sans pub, sans pistage, sans compte.
 
-Pensé par Paname Dev et codé par Claude. Contact : contact@panamedev.fr
+Codé par Claude, pensé par Paname Dev. Contact : contact@panamedev.fr
 
 Score Board n'est affilié à aucun éditeur de jeux. Les noms de jeux cités appartiennent à leurs propriétaires respectifs.
 
@@ -40,4 +40,4 @@ Score Board n'est affilié à aucun éditeur de jeux. Les noms de jeux cités ap
 
 **Politique de confidentialité** (lien à saisir dans la fiche) : à publier à une adresse web, par exemple sur le site de Score Board ou `https://panamedev.fr` ; contenu : `PRIVACY.md`.
 
-**Copyright / mention courte** (si l'espace manque) : © 2026 Paname Dev · Codé par Claude
+**Copyright / mention courte** (si l'espace manque) : © 2026 Paname Dev · Codé par Claude, pensé par Paname Dev

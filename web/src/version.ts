@@ -15,8 +15,8 @@ export const FIRST_YEAR = 2026;
 const year = new Date().getFullYear();
 export const COPYRIGHT = `© ${year > FIRST_YEAR ? `${FIRST_YEAR}–${year}` : FIRST_YEAR} ${PUBLISHER}`;
 /** Version longue (page de confidentialité, à propos, store) et courte (pied de page, à côté du ©). */
-export const CREDIT = `Pensé par ${PUBLISHER} et codé par Claude`;
-export const CREDIT_SHORT = "Codé par Claude";
+export const CREDIT = `Codé par Claude, pensé par ${PUBLISHER}`;
+export const CREDIT_SHORT = CREDIT;
 /** Dernière modification de la page de confidentialité (à changer à chaque modification du texte). */
 export const PRIVACY_DATE = "28 octobre 2026";
 
