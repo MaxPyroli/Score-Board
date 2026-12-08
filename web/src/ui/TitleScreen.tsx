@@ -55,7 +55,6 @@ export function TitleScreen({ matches, onNew, onResume, onList, live }: {
           </button>
         </div>
       </main>
-      <footer className="title-foot">Sans pub, sans pistage</footer>
     </div>
   );
 }
