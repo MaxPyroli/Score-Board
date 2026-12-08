@@ -3,6 +3,7 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
+- Plus de 12 joueurs : le tableau est classé par score, réduit aux 8 meilleurs et reste collé en haut de l’écran ; « Voir les N joueurs » le déplie en entier.
 - Beaucoup de joueurs : les lignes de scores sont plus serrées (le tableau prend moins de place).
 - Les noms de joueurs un peu longs passent sur deux lignes et rétrécissent au lieu d’être coupés.
 - Les scores très grands (ou beaucoup de joueurs) rétrécissent pour tenir dans leur jeton et dans la liste des manches, sans déborder.

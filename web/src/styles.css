@@ -925,3 +925,10 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
 /* Plus le nom est long, plus la police rétrécit (sur deux lignes, jamais sous .6rem). */
 .cell .name, .board .name .name-text { font-size: clamp(.6rem, calc(100cqw * 2.6 / var(--nl, 10)), .85rem); }
 .grid.many .name, .board .grid.many .name .name-text { font-size: clamp(.58rem, calc(100cqw * 2.6 / var(--nl, 10)), .78rem); }
+
+/* Plus de 12 joueurs : le tableau classé reste collé sous la barre du haut (réduit aux meilleurs) ; « Voir les N joueurs » le déplie. */
+.board.pinned { position: sticky; top: var(--topbar-h, 64px); z-index: 4; }
+.board-more {
+  position: relative; z-index: 1; display: block; width: 100%; margin-top: 8px; padding: 6px 8px; border: 0; background: rgba(255, 255, 255, .14);
+  color: #fff; font: inherit; font-weight: 700; font-size: .8rem; border-radius: 10px;
+}
