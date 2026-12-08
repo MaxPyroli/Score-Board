@@ -24,6 +24,7 @@ import { gameImage } from "../games/themes";
 import { modeOf } from "../games/counter";
 import { RulesSheet } from "./RulesSheet";
 import { GuestEntryCard, HostEntryPanel } from "./entry";
+import { Flip7Online } from "./Flip7Online";
 import type { ClaimData } from "../backend";
 import type { Entries, Entry } from "../guestEntry";
 
@@ -681,13 +682,26 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
           </p>
         )}
         </div>
-        {readOnly && game.guestEntry?.(match) && me && !finished && !ended && (
+        {readOnly && game.id === "flip7" && !finished && !ended && (
+          <Flip7Online
+            match={match} entries={entries ?? {}} meId={me ?? null} isHost={false} online={online ?? []}
+            onSendMine={(entry) => setMyEntry({ r: match.rounds.length, entry })} onSendFor={() => {}}
+          />
+        )}
+        {readOnly && game.id !== "flip7" && game.guestEntry?.(match) && me && !finished && !ended && (
           <GuestEntryCard
             match={match} game={game} meId={me} entries={entries ?? {}} mine={myEntry?.entry ?? null}
             onSubmit={(entry) => setMyEntry({ r: match.rounds.length, entry })} onWithdraw={() => setMyEntry(null)}
           />
         )}
-        {hostEntryShown && (
+        {hostEntryShown && game.id === "flip7" && (
+          <Flip7Online
+            match={match} entries={entries ?? {}} meId={me ?? null} isHost online={online ?? []}
+            onSendMine={(entry) => setMyEntry({ r: match.rounds.length, entry })}
+            onSendFor={(id, entry) => onHostEntries?.({ [id]: entry })}
+          />
+        )}
+        {hostEntryShown && game.id !== "flip7" && (
           <HostEntryPanel match={match} game={game} entries={entries ?? {}} online={online ?? null} onEntries={onHostEntries} />
         )}
         {quickSteps && !readOnly && !finished && (

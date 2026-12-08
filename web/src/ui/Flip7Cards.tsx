@@ -8,7 +8,7 @@ import {
 type Kind = { kind: "number"; value: number } | { kind: "bonus"; value: number } | { kind: "double" };
 
 /** Carte dessinée pour l'appli (pas les illustrations officielles) : coin, gros chiffre, couleur propre à chaque valeur. */
-export function FlipCard({ card, selected, mini, onClick, label }: { card: Kind; selected?: boolean; mini?: boolean; onClick?(): void; label?: string }) {
+export function FlipCard({ card, selected, mini, onClick, label, disabled }: { card: Kind; selected?: boolean; mini?: boolean; onClick?(): void; label?: string; disabled?: boolean }) {
   const text = card.kind === "number" ? String(card.value) : card.kind === "bonus" ? `+${card.value}` : "×2";
   const style = card.kind === "number" ? ({ "--hue": numberHue(card.value) } as React.CSSProperties) : undefined;
   const cls = `f7-card ${card.kind} ${selected ? "on" : ""} ${mini ? "mini" : ""}`;
@@ -19,7 +19,7 @@ export function FlipCard({ card, selected, mini, onClick, label }: { card: Kind;
     </>
   );
   return onClick ? (
-    <button type="button" className={cls} style={style} aria-pressed={!!selected} aria-label={label ?? text} onClick={onClick}>{body}</button>
+    <button type="button" className={cls} style={style} aria-pressed={!!selected} aria-label={label ?? text} disabled={disabled} onClick={onClick}>{body}</button>
   ) : (
     <span className={cls} style={style} aria-hidden="true">{body}</span>
   );
@@ -68,10 +68,10 @@ export function Flip7Sheet({ name, initial, onSave, onClose }: { name: string; i
 
       {!byHand && (
         <>
-          <p className="hint">Numéros devant le joueur (jamais deux fois le même) :</p>
+          <p className="hint">Numéros devant le joueur (jamais deux fois le même, 7 au maximum : au 7ᵉ la manche s'arrête) :</p>
           <div className="f7-grid">
             {FLIP7_NUMBERS.map((n) => (
-              <FlipCard key={n} card={{ kind: "number", value: n }} selected={e.hand.numbers.includes(n)} onClick={() => change((h) => withNumberToggled(h, n))} />
+              <FlipCard key={n} card={{ kind: "number", value: n }} selected={e.hand.numbers.includes(n)} disabled={!e.hand.numbers.includes(n) && distinct >= FLIP7_SEVEN} onClick={() => change((h) => withNumberToggled(h, n))} />
             ))}
           </div>
           <p className="hint">Cartes bonus :</p>

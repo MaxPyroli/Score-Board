@@ -3,7 +3,8 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
-- Flip 7 en Play Party : un bouton « Compter les cartes » pour chaque joueur (invité et hôte), comme en partie seule, qui remplit le score de la manche.
+- Flip 7 : on ne peut plus choisir plus de 7 numéros (au 7ᵉ la manche s’arrête) ; les autres cartes se grisent.
+- Flip 7 en Play Party : le même écran pour tout le monde (les lignes des joueurs), qui se remplit en direct. Chacun ne touche que sa ligne (compter ses cartes ou 💥) ; l’hôte remplit aussi celles des joueurs sans l’appli.
 - Toucher un jeu qui a déjà une partie en cours ouvre une petite fenêtre : reprendre cette partie (ou l’une d’elles) ou en lancer une nouvelle.
 - Les fenêtres de score floutent le décor derrière elles pour que les chiffres restent lisibles.
 - Règle : le style « bouton » (relief, ombre pleine) est réservé à ce qui se touche. Scores du tableau, des fiches de parties et du classement : fenêtres creusées, sans relief. Flip 7 : toute la ligne d’un joueur ouvre la saisie.

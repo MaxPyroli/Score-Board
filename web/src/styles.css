@@ -979,3 +979,11 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
 .ticket-score.lead { background: linear-gradient(180deg, #ffe18a, #f2b84b); color: #5a3a00; box-shadow: inset 0 2px 4px rgba(90, 58, 0, .35), 0 0 0 1.5px #d9a21f; }
 
 .choose-list { margin: 10px 0; max-height: 45dvh; overflow-y: auto; padding: 4px 4px 8px; }
+
+/* Flip 7 en salon : ligne qu'on ne peut pas modifier = plate (pas un bouton). Mon nom en gras. */
+.f7-player.flat { box-shadow: none; border: 1.5px solid var(--outline); min-height: 52px; }
+.f7-player.flat .f7-open { cursor: default; }
+.f7-player.flat .f7-open::after { content: none; }
+.f7-name.me { font-weight: 900; }
+.f7-online .f7-players { margin: 8px 0; }
+button.f7-card:disabled { opacity: .3; filter: grayscale(.9); box-shadow: none; }
