@@ -490,7 +490,7 @@ function useTopbarHeight(active: boolean): number {
   return h;
 }
 
-export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onChange, onDelete, onReplay, readOnly, title, note, sharing, onShare, askWho, online, onClaim, entries, onHostEntries, taken, ended }: {
+export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onChange, onDelete, onReplay, readOnly, title, note, sharing, onShare, askWho, online, onClaim, entries, onHostEntries, onHostEntryClear, taken, ended }: {
   match: StoredMatch;
   game: GameDefinition;
   onBack(): void;
@@ -514,6 +514,8 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
   entries?: Entries;
   /** Hôte : saisie faite par l'hôte pour un joueur sans l'appli. */
   onHostEntries?: (entries: Record<string, Entry>) => void;
+  /** Retire la saisie tapée par l'hôte pour un joueur sans l'appli. */
+  onHostEntryClear?: (playerId: string) => void;
   /** Joueurs déjà pris par un autre appareil connecté. */
   taken?: string[];
   /** Invité : l'hôte a arrêté le partage (plus de saisie possible). */
@@ -686,6 +688,7 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
           <Flip7Online
             match={match} entries={entries ?? {}} meId={me ?? null} isHost={false} online={online ?? []}
             onSendMine={(entry) => setMyEntry({ r: match.rounds.length, entry })} onSendFor={() => {}}
+            onClearMine={() => setMyEntry(null)} onClearFor={() => {}}
           />
         )}
         {readOnly && game.id !== "flip7" && game.guestEntry?.(match) && !finished && !ended && (
@@ -699,6 +702,7 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
             match={match} entries={entries ?? {}} meId={me ?? null} isHost online={online ?? []}
             onSendMine={(entry) => setMyEntry({ r: match.rounds.length, entry })}
             onSendFor={(id, entry) => onHostEntries?.({ [id]: entry })}
+            onClearMine={() => setMyEntry(null)} onClearFor={(id) => onHostEntryClear?.(id)}
           />
         )}
         {hostEntryShown && game.id !== "flip7" && (

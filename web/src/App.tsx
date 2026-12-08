@@ -329,6 +329,7 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
           return { ...mine, ...(host?.matchId === match.id ? hostClaimed : {}) };
         })()}
         taken={host?.matchId === match.id ? takenPlayers(host.claims, host.ownUid) : []}
+        onHostEntryClear={(id) => setHostEntries((prev) => prev && prev.matchId === match.id ? { ...prev, entries: Object.fromEntries(Object.entries(prev.entries).filter(([k]) => k !== id)) } : prev)}
         onHostEntries={(added) =>
           setHostEntries((prev) => {
             const round = match.rounds.length;

@@ -27,7 +27,7 @@ export function FlipCard({ card, selected, mini, onClick, label, disabled }: { c
 
 /** Cartes d'une main en éventail serré (aperçu dans la liste des joueurs). */
 export function HandPreview({ entry }: { entry: Flip7Entry }) {
-  if (entry.busted) return <span className="f7-bust">💥 a sauté</span>;
+  if (entry.busted) return <span className="f7-bust">💥 doublon</span>;
   const cards: Kind[] = [
     ...[...entry.hand.numbers].sort((a, b) => a - b).map((value) => ({ kind: "number" as const, value })),
     ...[...entry.hand.bonuses].sort((a, b) => a - b).map((value) => ({ kind: "bonus" as const, value })),
@@ -54,7 +54,7 @@ export function Flip7Sheet({ name, initial, onSave, onClose }: { name: string; i
     <Dialog title={`Cartes de ${name}`} onClose={onClose}>
       <div className={`f7-table ${e.busted ? "busted" : ""} ${score.flip7 && !e.busted ? "flip7" : ""}`}>
         {e.busted ? (
-          <strong className="f7-banner bust">💥 A sauté : 0 point</strong>
+          <strong className="f7-banner bust">💥 Doublon : éliminé, 0 point</strong>
         ) : score.flip7 ? (
           <strong className="f7-banner gold">FLIP 7 ! +{FLIP7_SEVEN_BONUS}</strong>
         ) : (
@@ -96,7 +96,7 @@ export function Flip7Sheet({ name, initial, onSave, onClose }: { name: string; i
           type="button" className={`btn outline full f7-bust ${e.busted ? "on" : ""}`} aria-pressed={e.busted}
           onClick={() => setE((x) => ({ ...x, busted: !x.busted }))}
         >
-          {e.busted ? "💥 A sauté : 0 point (annuler)" : "💥 A sauté (0 point)"}
+          {e.busted ? "💥 Doublon : éliminé, 0 point (annuler)" : "💥 Doublon (éliminé, 0 point)"}
         </button>
       )}
       <div className="f7-links">

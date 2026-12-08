@@ -10,7 +10,7 @@ import { Flip7Sheet, HandPreview } from "./Flip7Cards";
  * les scores arrivent. Chacun ne remplit que sa propre ligne ; l'hôte remplit aussi celles des joueurs sans l'appli.
  * Une ligne qu'on ne peut pas modifier est plate (pas de relief : ce n'est pas un bouton).
  */
-export function Flip7Online({ match, entries, meId, isHost, online, onSendMine, onSendFor }: {
+export function Flip7Online({ match, entries, meId, isHost, online, onSendMine, onSendFor, onClearMine, onClearFor }: {
   match: StoredMatch;
   entries: Entries;
   /** Joueur représenté par cet appareil. */
@@ -20,6 +20,9 @@ export function Flip7Online({ match, entries, meId, isHost, online, onSendMine, 
   online: string[];
   onSendMine(entry: Entry): void;
   onSendFor(playerId: string, entry: Entry): void;
+  /** Retire la saisie d'un joueur (annuler un doublon). */
+  onClearMine(): void;
+  onClearFor(playerId: string): void;
 }) {
   const round = match.rounds.length;
   // Cartes comptées sur cet appareil (pour rouvrir la fenêtre telle qu'on l'a laissée) ; propres à la manche.
@@ -52,12 +55,13 @@ export function Flip7Online({ match, entries, meId, isHost, online, onSendMine, 
             const mine = p.id === meId;
             const editable = canEdit(p.id);
             const hand = hands[handKey(p.id)];
+            const isBust = !!e && (hand ? hand.busted : e.score === "0");
             const body = (
               <>
                 <span className={`f7-name ${mine ? "me" : ""}`}>{p.name}</span>
                 <span className="f7-hand">
                   {hand && e ? <HandPreview entry={hand} />
-                    : e ? <span className="hint">✓ envoyé</span>
+                    : e ? <span className="hint">{isBust ? "💥 doublon" : "✓ envoyé"}</span>
                     : editable ? <span className="hint">Compter les cartes</span>
                     : <span className="hint">{online.includes(p.id) || p.id === meId ? "en attente…" : "à saisir par l'hôte"}</span>}
                 </span>
@@ -68,9 +72,12 @@ export function Flip7Online({ match, entries, meId, isHost, online, onSendMine, 
               <div key={p.id} className={`f7-player ${e ? "done" : ""} ${e && Number(e.score) === 0 ? "bust" : ""}`}>
                 <button type="button" className="f7-open" onClick={() => setEditing(p.id)}>{body}</button>
                 <button
-                  type="button" className={`chip f7-bustbtn ${e && Number(e.score) === 0 && (!hand || hand.busted) ? "on" : ""}`}
-                  aria-label={`${p.name} a sauté`} title="A sauté (0 point)"
-                  onClick={() => send(p.id, { ...emptyFlip7Entry(), busted: true })}
+                  type="button" className={`chip f7-bustbtn ${isBust ? "on" : ""}`} aria-pressed={isBust}
+                  aria-label={isBust ? `${p.name} : doublon (annuler)` : `${p.name} : doublon`} title="Doublon : éliminé de la manche, 0 point"
+                  onClick={() => {
+                    if (isBust) { setHands((h) => { const n = { ...h }; delete n[handKey(p.id)]; return n; }); if (mine) onClearMine(); else onClearFor(p.id); }
+                    else send(p.id, { ...emptyFlip7Entry(), busted: true });
+                  }}
                 >💥</button>
               </div>
             ) : (
