@@ -14,7 +14,7 @@ export function PlayerGrid({ players, children, className = "" }: { players: Pla
   return (
     <div className={`grid ${className}`} style={style}>
       {players.map((p) => (
-        <div key={p.id} className="cell">{children(p)}</div>
+        <div key={p.id} className="cell" style={{ "--nl": p.name.length } as CSSProperties}>{children(p)}</div>
       ))}
     </div>
   );
