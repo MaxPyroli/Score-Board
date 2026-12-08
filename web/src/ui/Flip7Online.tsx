@@ -87,7 +87,7 @@ export function Flip7Online({ match, entries, meId, isHost, online, onSendMine, 
             );
           })}
         </div>
-        <span className="hint">{waiting.length === 0 ? "Tout le monde a saisi : la manche va s'ajouter." : `On attend : ${waiting.join(", ")}.`}</span>
+        <span className="hint">{waiting.length === 0 ? "Tout le monde a saisi : la manche va s'ajouter." : `On attend plus que : ${waiting.join(", ")}.`}</span>
       </div>
       {editing && (
         <Flip7Sheet

@@ -1,0 +1,34 @@
+# Charte graphique de Score Board
+
+Petite charte **minimaliste**, propre à l'appli (la charte commune de Paname Dev est dans `MaxPyroli/showroom`, voir `CLAUDE.md`).
+Elle se complète **au fil de l'eau** : à chaque décision de design prise avec le propriétaire, on ajoute une ligne ici (avec la date).
+
+## Principes
+
+- **Style jeu de société, façon dessin animé** : gros contour d'encre, ombre pleine décalée (sans flou), enfoncement au toucher.
+- **Le relief veut dire « touche-moi »** : le style bouton (relief, ombre pleine, contour épais) est réservé à ce qui se touche. Tout ce qui l'a doit être cliquable, et sur toute sa surface (ex. la ligne entière d'un joueur dans Flip 7).
+- **Ce qui ne se touche pas est plat ou creusé** : scores, étiquettes, lignes qu'on ne peut pas modifier. Pas de relief.
+- **Sobre** : peu d'éléments, une seule couleur d'accent par jeu, pas de décor qui gêne la lecture.
+
+## Éléments
+
+| Élément | Règle |
+| --- | --- |
+| Boutons | Pilule (coins très arrondis), fond blanc pour les boutons clairs, couleur du jeu pour l'action principale. Enfoncement visible à chaque clic : géré par un seul « moteur de bouton » (`web/src/pressEngine.ts`). |
+| Puces à 1–2 chiffres (0, 1, 2, 3…) | Rond parfait (largeur = hauteur). |
+| Scores | « Fenêtre » creusée (fond sombre translucide + flou du décor derrière), jamais en relief. Le meneur : liseré, chiffres dorés et couronne posée sur le coin. |
+| Pseudo de l'utilisateur (Play Party) | En gras, sans autre marque. |
+| Noms de joueurs longs | Deux lignes maximum, police qui rétrécit avec la longueur. |
+| Beaucoup de joueurs (plus de 12) | Tableau classé par score, réduit aux 8 meilleurs, collé en haut ; bouton « Voir les N joueurs ». |
+| Rouge | Réservé aux actions qui détruisent ou aux problèmes. |
+| Mode sombre | Même interface ; les éléments posés sur un fond coloré (plaquettes de score) gardent leur contour foncé. |
+
+## Ton des textes
+
+- Français simple, tutoiement, phrases courtes.
+- « On attend plus que : Léa. » (et non « On attend : Léa. »)
+- Les règles du jeu emploient les mots du jeu (ex. Flip 7 : « Doublon », pas « a sauté »).
+
+## Journal des décisions
+
+- **8 déc. 2026** : règle « le style bouton = cliquable » ; scores en fenêtre creusée avec flou ; boutons blancs partout ; puces courtes rondes ; moteur de bouton commun ; formule « On attend plus que : … » ; Flip 7 : « Doublon » ; Play Party : même écran pour tous, chacun ne touche que sa ligne.

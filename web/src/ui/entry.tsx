@@ -95,7 +95,7 @@ export function RoundOnline({ match, game, entries, meId, isHost, online, onSend
         </div>
         {"error" in attempt
           ? <span className="error">{attempt.error}</span>
-          : <span className="hint">{waiting.length === 0 ? "Tout le monde a saisi : la manche va s'ajouter." : `On attend : ${waiting.join(", ")}.`}</span>}
+          : <span className="hint">{waiting.length === 0 ? "Tout le monde a saisi : la manche va s'ajouter." : `On attend plus que : ${waiting.join(", ")}.`}</span>}
       </div>
       {editingPlayer && (
         <Dialog title={`Score de ${editingPlayer.name}`} onClose={() => setEditing(null)}>
