@@ -1005,3 +1005,6 @@ button.f7-card:disabled { opacity: .3; filter: grayscale(.9); box-shadow: none; 
 .swatch.on { outline: 3px solid var(--primary); outline-offset: 2px; }
 .swatch:disabled { opacity: .3; }
 .palette { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; background: var(--surface-2); }
+
+/* La pastille verte de connexion pulse au-delà de son rond : le conteneur du nom ne doit pas la rogner (seul le texte du nom est coupé). */
+.board .cell .name { display: flex; overflow: visible; align-items: center; justify-content: center; }
