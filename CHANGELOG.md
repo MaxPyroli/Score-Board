@@ -3,6 +3,7 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
+- Mode sombre : les plaquettes de score gardent leur contour foncé ; les puces de noms courts (Cy, Di…) ne sont plus déformées.
 - Le bouton « Règles » a la même hauteur que les boutons ronds de la barre du haut.
 - Les puces à un ou deux caractères (0, 1, 2, 3…) sont des ronds parfaits.
 - Tous les boutons clairs (contours, ronds, choix) ont le même fond blanc.
