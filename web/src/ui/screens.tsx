@@ -200,7 +200,6 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
             : <a href={CONTACT_URL} target="_blank" rel="noreferrer">Signaler un problème</a>}
         </span>
         <span>{COPYRIGHT} · {CREDIT_SHORT}</span>
-        <span>Sans pub, sans pistage</span>
       </footer>
       {ticket && <TicketSheet kind={ticket} onClose={() => setTicket(null)} />}
       {waitHost && (
