@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { BackArrow, PlusMinus } from "./PlusMinus";
+import { BackArrow, Crown, PlusMinus } from "./PlusMinus";
 import { plain, signed, type Player } from "../core";
 
 /** Nombre de colonnes : une seule ligne jusqu'à 6 joueurs, puis des lignes équilibrées de 5 joueurs au plus (7 → 4+3, 12 → 3 × 4). */
@@ -25,7 +25,7 @@ export function Score({ value, withSign, big, leader }: { value: number; withSig
   // Très grands nombres (compteurs libres) : on réduit la taille plutôt que de déborder.
   const size = text.length > 9 ? "vlong" : text.length > 6 ? "long" : "";
   const cls = ["score", big ? "big" : "", leader ? "leader" : "", size, withSign ? (value > 0 ? "pos" : value < 0 ? "neg" : "") : ""];
-  return <span className={cls.join(" ")} style={{ "--len": text.length } as CSSProperties}>{text}</span>;
+  return <span className={cls.join(" ")} style={{ "--len": text.length } as CSSProperties}>{text}{big && leader && <Crown />}</span>;
 }
 
 export function Chip({ label, selected, onClick, disabled }: { label: string; selected: boolean; onClick(): void; disabled?: boolean }) {

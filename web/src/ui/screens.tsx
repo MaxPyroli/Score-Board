@@ -5,7 +5,7 @@ import { sharingConfigured } from "../backend";
 import { GAMES, type GameDefinition, type Values } from "../games/registry";
 import { forgetGroup, loadGroups, newId, rememberGroup } from "../store";
 import { Meeple } from "./Meeple";
-import { Crown, MoreIcon } from "./PlusMinus";
+import { MoreIcon } from "./PlusMinus";
 import { OnlineButton } from "./online";
 import { useOnline } from "./OnlineProvider";
 import { ChangelogSheet } from "./ChangelogSheet";
@@ -620,7 +620,6 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
           >
             {(p) => (
               <>
-                {lead && <span className="crown-slot" aria-hidden={p.id !== lead}>{p.id === lead && <Crown />}</span>}
                 <span className={`name ${p.id === me ? "me" : ""}`}>
                   {online && (() => {
                     // Point vert qui respire = connecté ; point vide = déconnecté depuis peu ; rien = personne n'est associé à ce joueur.
