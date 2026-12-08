@@ -908,3 +908,4 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
 .salon-status { margin: 2px 0 0; }
 .salon-join { align-self: flex-start; }
 .salon-banner .ticket-members { gap: 6px 16px; }
+.title-btn .glyph { font-size: 1.35em; }
