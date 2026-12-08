@@ -3,6 +3,7 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
+- Play Party, tous les jeux à saisie par les joueurs (Skyjo, 6 qui prend, Compteur libre…) : le même écran pour tout le monde, une ligne par joueur qui se remplit en direct ; chacun ne touche que sa ligne.
 - Flip 7 : on ne peut plus choisir plus de 7 numéros (au 7ᵉ la manche s’arrête) ; les autres cartes se grisent.
 - Flip 7 en Play Party : le même écran pour tout le monde (les lignes des joueurs), qui se remplit en direct. Chacun ne touche que sa ligne (compter ses cartes ou 💥) ; l’hôte remplit aussi celles des joueurs sans l’appli.
 - Toucher un jeu qui a déjà une partie en cours ouvre une petite fenêtre : reprendre cette partie (ou l’une d’elles) ou en lancer une nouvelle.
