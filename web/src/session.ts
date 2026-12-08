@@ -1,5 +1,6 @@
 // Partage de partie en direct : l'hôte publie la partie sous un code à 4 caractères, les invités la suivent
 // en lecture seule (Firebase Realtime Database, voir backend.ts et docs/firebase.md).
+import { isPlayerColor } from "./playerColors";
 import { JOIN_REQUEST, type StoredMatch } from "./core";
 import { gameById } from "./games/registry";
 import { ClaimsGrace, CONNECTION_GRACE_MS } from "./claimsGrace";
@@ -40,9 +41,9 @@ export function validateReceived(data: unknown): StoredMatch | null {
     const game = gameById(m.moduleId);
     if (!game) return null;
     if (!Array.isArray(m.players) || m.players.length < game.minPlayers || m.players.length > game.maxPlayers) return null;
-    const players = m.players.map((p: { id?: unknown; name?: unknown }) => {
+    const players = m.players.map((p: { id?: unknown; name?: unknown; color?: unknown }) => {
       if (typeof p?.id !== "string" || typeof p?.name !== "string" || p.id.length > 64 || p.name.length > 40) throw new Error();
-      return { id: p.id, name: p.name };
+      return isPlayerColor(p.color) ? { id: p.id, name: p.name, color: p.color } : { id: p.id, name: p.name };
     });
     if (new Set(players.map((p) => p.id)).size !== players.length) return null;
     if (!Array.isArray(m.rounds) || m.rounds.length > MAX_ROUNDS) return null;

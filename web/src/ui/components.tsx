@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { BackArrow, Crown, PlusMinus } from "./PlusMinus";
 import { plain, signed, type Player } from "../core";
+import { colorHex } from "../playerColors";
 
 /** Nombre de colonnes : une seule ligne jusqu'à 6 joueurs, puis des lignes équilibrées de 5 joueurs au plus (7 → 4+3, 12 → 3 × 4). */
 export function gridColumns(n: number): number {
@@ -14,7 +15,7 @@ export function PlayerGrid({ players, children, className = "" }: { players: Pla
   return (
     <div className={`grid ${className}`} style={style}>
       {players.map((p) => (
-        <div key={p.id} className="cell" style={{ "--nl": p.name.length } as CSSProperties}>{children(p)}</div>
+        <div key={p.id} className={`cell ${colorHex(p.color) ? "pc" : ""}`} style={{ "--nl": p.name.length, "--pc": colorHex(p.color) } as CSSProperties}>{children(p)}</div>
       ))}
     </div>
   );
