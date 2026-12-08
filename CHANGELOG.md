@@ -3,6 +3,7 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
+- Les noms de joueurs un peu longs passent sur deux lignes et rétrécissent au lieu d’être coupés.
 - Les scores très grands (ou beaucoup de joueurs) rétrécissent pour tenir dans leur jeton et dans la liste des manches, sans déborder.
 - Charte Paname Dev : la mention est toujours « Codé par Claude, pensé par Paname Dev » en entier, partout.
 - Charte Paname Dev : le slogan « Sans pub, sans pistage » n’apparaît plus en bas de l’accueil ni de l’écran-titre (il reste dans la page de confidentialité).

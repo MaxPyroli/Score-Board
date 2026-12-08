@@ -913,3 +913,13 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
 .salon-join { align-self: flex-start; }
 .salon-banner .ticket-members { gap: 6px 16px; }
 .title-btn .glyph { font-size: 1.35em; }
+
+/* Noms de joueurs longs : on les passe sur deux lignes (coupés avec « … » seulement au-delà). */
+.cell .name, .board .name .name-text {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  white-space: normal; overflow: hidden; overflow-wrap: anywhere; text-align: center; line-height: 1.15; text-overflow: ellipsis;
+}
+.board .name { align-items: flex-end; }
+/* Plus le nom est long, plus la police rétrécit (sur deux lignes, jamais sous .6rem). */
+.cell .name, .board .name .name-text { font-size: clamp(.6rem, calc(100cqw * 2.6 / var(--nl, 10)), .85rem); }
+.grid.many .name, .board .grid.many .name .name-text { font-size: clamp(.58rem, calc(100cqw * 2.6 / var(--nl, 10)), .78rem); }
