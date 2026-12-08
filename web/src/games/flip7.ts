@@ -1,5 +1,5 @@
 // Flip 7 : décompte d'un joueur pour une manche, à partir de ses cartes.
-// Cartes numérotées 0 à 12 (un joueur ne peut pas en avoir deux identiques : il « saute »), cartes bonus +2 à +10 et ×2.
+// Cartes numérotées 0 à 12 (un joueur ne peut pas en avoir deux identiques : il est éliminé de la manche (0 point)), cartes bonus +2 à +10 et ×2.
 // Sept numéros différents = « Flip 7 » : +15 points. Le ×2 ne double que les cartes numérotées.
 export const FLIP7_NUMBERS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
 export const FLIP7_BONUSES = [2, 4, 6, 8, 10] as const;

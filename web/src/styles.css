@@ -987,3 +987,8 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
 .f7-name.me { font-weight: 900; }
 .f7-online .f7-players { margin: 8px 0; }
 button.f7-card:disabled { opacity: .3; filter: grayscale(.9); box-shadow: none; }
+
+/* Moteur de bouton (voir pressEngine.ts) : tout bouton cliqué reste « enfoncé » un instant. Les boutons à relief ont déjà leur animation ci-dessus ; ceux sans relief reçoivent au moins ce petit enfoncement. */
+:where(button.pressed, a.btn.pressed) { transition-duration: .04s; transform: translateY(2px); }
+.f7-open.pressed { transform: none; }
+.f7-player:has(.f7-open.pressed) { transform: translateY(3px); box-shadow: 0 1px 0 var(--cast-small); background: color-mix(in srgb, var(--primary) 14%, var(--surface)); }

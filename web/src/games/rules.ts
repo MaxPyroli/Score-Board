@@ -177,7 +177,7 @@ const flip7 = (): RulesDoc => ({
       id: "appli",
       title: "Dans l'appli",
       bullets: [
-        "À chaque manche, tape les points de chaque joueur (un champ vide compte 0, un joueur qui a sauté marque 0), ou touche 🃏 pour cocher ses cartes : l'appli calcule (×2 sur les numéros seulement, +15 pour 7 numéros différents).",
+        "À chaque manche, tape les points de chaque joueur (un champ vide compte 0, un joueur qui a pioché un doublon est éliminé de la manche et marque 0), ou touche 🃏 pour cocher ses cartes (7 numéros au maximum : au 7ᵉ la manche s'arrête) : l'appli calcule (×2 sur les numéros seulement, +15 pour 7 numéros différents).",
         "Dès qu'un joueur atteint 200 points (réglable à la création), l'appli termine la partie toute seule.",
         "Chaque invité peut saisir lui-même son score depuis son téléphone.",
       ],

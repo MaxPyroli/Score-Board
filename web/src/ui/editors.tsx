@@ -705,7 +705,7 @@ function Flip7Players({ match, roundIndex, onResult }: { match: StoredMatch; rou
               </button>
               <button
                 type="button" className={`chip f7-bustbtn ${e.busted ? "on" : ""}`} aria-pressed={e.busted}
-                aria-label={e.busted ? `${p.name} a sauté : annuler` : `${p.name} a sauté`} title="A sauté (0 point)" onClick={toggleBust}
+                aria-label={e.busted ? `${p.name} : doublon (annuler)` : `${p.name} : doublon`} title="Doublon : éliminé de la manche, 0 point" onClick={toggleBust}
               >💥</button>
             </div>
           );
