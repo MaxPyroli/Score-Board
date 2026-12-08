@@ -3,28 +3,30 @@ import { useState } from "react";
 import { parseScore, type StoredMatch } from "../core";
 import type { GameDefinition } from "../games/registry";
 import { tryBuildRound, type Entries, type Entry } from "../guestEntry";
+import { Dialog } from "./components";
 
 /** Champ « mon score » avec bouton de signe (+ par défaut, − au toucher) : renvoie le texte signé (« -3 »). */
-function ScoreField({ onSubmit, withFinisher, allowNegative, submitLabel, compact }: {
+function ScoreField({ onSubmit, withFinisher, allowNegative, submitLabel, initial }: {
   onSubmit(entry: Entry): void;
   withFinisher: boolean;
   allowNegative: boolean;
   submitLabel: string;
-  compact?: boolean;
+  initial?: Entry;
 }) {
-  const [text, setText] = useState("");
-  const [neg, setNeg] = useState(false);
-  const [finisher, setFinisher] = useState(false);
+  const initScore = initial?.score ?? "";
+  const [text, setText] = useState(initScore.replace(/^-/, ""));
+  const [neg, setNeg] = useState(initScore.startsWith("-"));
+  const [finisher, setFinisher] = useState(initial?.finisher ?? false);
   const empty = text.trim() === ""; // champ vide = 0 (le « 0 » grisé est une vraie valeur)
   const signed = empty ? "0" : (neg ? "-" : "") + text.trim();
   const valid = parseScore(signed) !== null;
   return (
-    <div className={`entry-field ${compact ? "compact" : ""}`}>
+    <div className="entry-field">
       {allowNegative && (
         <button type="button" className={`chip sign ${neg ? "on" : ""}`} aria-pressed={neg} aria-label={`Signe du score : ${neg ? "négatif" : "positif"} (toucher pour changer)`} onClick={() => setNeg(!neg)}><PlusMinus plus={!neg} /></button>
       )}
       <input
-        className="field" inputMode="decimal" autoComplete="off" placeholder="0" aria-label="Score" value={text}
+        className="field" inputMode="decimal" autoComplete="off" placeholder="0" aria-label="Score" value={text} autoFocus
         onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && valid) onSubmit({ score: signed, finisher }); }}
       />
       {withFinisher && (
@@ -37,100 +39,72 @@ function ScoreField({ onSubmit, withFinisher, allowNegative, submitLabel, compac
   );
 }
 
-const waitingText = (match: StoredMatch, entries: Entries) => {
-  const waiting = match.players.filter((p) => !entries[p.id]).map((p) => p.name);
-  return waiting.length === 0 ? null : `On attend : ${waiting.join(", ")}.`;
-};
-
-/** Côté invité : « ma saisie » pour la manche en cours. */
-export function GuestEntryCard({ match, game, meId, entries, mine, onSubmit, onWithdraw }: {
-  match: StoredMatch;
-  game: GameDefinition;
-  meId: string;
-  entries: Entries;
-  mine: Entry | null;
-  onSubmit(entry: Entry): void;
-  onWithdraw(): void;
-}) {
-  const cfg = game.guestEntry!(match)!;
-  const name = match.players.find((p) => p.id === meId)?.name ?? "";
-  return (
-    <div className="card entry-card">
-      <strong>Ta saisie · manche {match.rounds.length + 1}</strong>
-      <span className="hint">{name} : tape ton score de la manche{cfg.finisher ? " et indique si c'est toi qui as terminé" : ""}.</span>
-      {mine ? (
-        <div className="entry-sent">
-          <span>Envoyé : <strong>{mine.score}</strong>{mine.finisher ? " · tu as terminé" : ""} ✓</span>
-          <button type="button" className="link" onClick={onWithdraw}>Modifier</button>
-        </div>
-      ) : (
-        <ScoreField onSubmit={onSubmit} withFinisher={cfg.finisher} allowNegative={cfg.allowNegative} submitLabel="Envoyer" />
-      )}
-      <span className="hint">{waitingText(match, entries) ?? "Tout le monde a saisi : la manche va s'ajouter."}</span>
-    </div>
-  );
-}
-
-type Draft = { text: string; neg: boolean; finisher: boolean };
-const draftValue = (d: Draft | undefined): string => (d && d.text.trim() !== "" ? (d.neg ? "-" : "") + d.text.trim() : "0");
-
 /**
- * Côté hôte : où en est la saisie de la manche. L'hôte tape les scores de ceux qui n'ont pas l'appli, puis valide tout
- * d'un coup. Un champ laissé vide compte 0, sauf pour un joueur connecté avec l'appli : on attend sa propre saisie.
+ * Saisie des scores de la manche en Play Party (Skyjo, 6 qui prend, Compteur libre…) : le même écran pour tout le monde,
+ * une ligne par joueur qui se remplit en direct. Chacun ne modifie que sa ligne ; l'hôte remplit aussi celles des joueurs sans l'appli.
+ * Une ligne qu'on ne peut pas modifier est plate (pas de relief : ce n'est pas un bouton).
  */
-export function HostEntryPanel({ match, game, entries, online, onEntries }: {
+export function RoundOnline({ match, game, entries, meId, isHost, online, onSendMine, onSendFor }: {
   match: StoredMatch;
   game: GameDefinition;
   entries: Entries;
-  online: string[] | null;
-  onEntries(entries: Record<string, Entry>): void;
+  /** Joueur représenté par cet appareil. */
+  meId: string | null;
+  isHost: boolean;
+  /** Joueurs connectés avec l'appli (l'hôte ne saisit pas à leur place). */
+  online: string[];
+  onSendMine(entry: Entry): void;
+  onSendFor(playerId: string, entry: Entry): void;
 }) {
   const cfg = game.guestEntry!(match)!;
   const attempt = tryBuildRound(game, match, entries);
-  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
-  const set = (id: string, patch: Partial<Draft>) => setDrafts((d) => ({ ...d, [id]: { ...(d[id] ?? { text: "", neg: false, finisher: false }), ...patch } }));
-  const open = match.players.filter((p) => !entries[p.id]);
-  // Joueurs dont la saisie sera envoyée : ceux qui ont tapé quelque chose, et ceux qui n'ont pas l'appli (champ vide = 0).
-  const toSend = open.filter((p) => (drafts[p.id]?.text ?? "").trim() !== "" || drafts[p.id]?.finisher || !(online ?? []).includes(p.id));
-  const invalid = toSend.some((p) => parseScore(draftValue(drafts[p.id])) === null);
-  const validate = () => {
-    onEntries(Object.fromEntries(toSend.map((p) => [p.id, { score: draftValue(drafts[p.id]), finisher: drafts[p.id]?.finisher ?? false }])));
-    setDrafts({});
-  };
+  const [editing, setEditing] = useState<string | null>(null);
+  const canEdit = (id: string) => id === meId || (isHost && !online.includes(id));
+  const waiting = match.players.filter((p) => !entries[p.id]).map((p) => p.name);
+  const editingPlayer = match.players.find((p) => p.id === editing);
   return (
-    <div className="card entry-card">
-      <strong>Manche {match.rounds.length + 1} · scores</strong>
-      {match.players.map((p) => {
-        const e = entries[p.id];
-        const d = drafts[p.id];
-        const waitsForGuest = (online ?? []).includes(p.id);
-        return (
-          <div key={p.id} className="entry-row">
-            <span className="name">{p.name}</span>
-            {e ? (
-              <span className="entry-value">✓ {e.score}{e.finisher ? " · a terminé" : ""}</span>
+    <>
+      <div className="card entry-card f7-online">
+        <strong>Manche {match.rounds.length + 1}</strong>
+        <span className="hint">{meId ? "Touche ta ligne pour saisir ton score" : "Les lignes se remplissent au fur et à mesure"}{cfg.finisher ? " (et indique si c'est toi qui as terminé)" : ""}.</span>
+        <div className="f7-players">
+          {match.players.map((p) => {
+            const e = entries[p.id];
+            const editable = canEdit(p.id);
+            const body = (
+              <>
+                <span className={`f7-name ${p.id === meId ? "me" : ""}`}>{p.name}</span>
+                <span className="f7-hand">
+                  {e ? <span className="hint">{e.finisher ? "★ a terminé" : "✓ envoyé"}</span>
+                    : editable ? <span className="hint">Saisir le score</span>
+                    : <span className="hint">{online.includes(p.id) || p.id === meId ? "en attente…" : "à saisir par l'hôte"}</span>}
+                </span>
+                {e && <span className="token">{e.score}</span>}
+              </>
+            );
+            return editable ? (
+              <div key={p.id} className={`f7-player ${e ? "done" : ""}`}>
+                <button type="button" className="f7-open" onClick={() => setEditing(p.id)}>{body}</button>
+              </div>
             ) : (
-              <span className="entry-field compact">
-                {cfg.allowNegative && (
-                  <button type="button" className={`chip sign ${d?.neg ? "on" : ""}`} aria-pressed={!!d?.neg} aria-label={`Signe du score de ${p.name}`} onClick={() => set(p.id, { neg: !d?.neg })}><PlusMinus plus={!d?.neg} /></button>
-                )}
-                <input
-                  className="field" inputMode="decimal" autoComplete="off" placeholder={waitsForGuest ? "attend" : "0"} aria-label={`Score de ${p.name}`}
-                  value={d?.text ?? ""} onChange={(ev) => set(p.id, { text: ev.target.value })}
-                />
-                {cfg.finisher && (
-                  <button type="button" className={`chip ${d?.finisher ? "on" : ""}`} aria-pressed={!!d?.finisher} onClick={() => set(p.id, { finisher: !d?.finisher })}>A terminé</button>
-                )}
-              </span>
-            )}
-          </div>
-        );
-      })}
-      {open.length > 0 && (
-        <button type="button" className="btn full" disabled={toSend.length === 0 || invalid} onClick={validate}>Valider les scores</button>
+              <div key={p.id} className={`f7-player flat ${e ? "done" : ""}`}>
+                <div className="f7-open">{body}</div>
+              </div>
+            );
+          })}
+        </div>
+        {"error" in attempt
+          ? <span className="error">{attempt.error}</span>
+          : <span className="hint">{waiting.length === 0 ? "Tout le monde a saisi : la manche va s'ajouter." : `On attend : ${waiting.join(", ")}.`}</span>}
+      </div>
+      {editingPlayer && (
+        <Dialog title={`Score de ${editingPlayer.name}`} onClose={() => setEditing(null)}>
+          <ScoreField
+            key={editingPlayer.id} initial={entries[editingPlayer.id]} withFinisher={cfg.finisher} allowNegative={cfg.allowNegative} submitLabel="Envoyer"
+            onSubmit={(entry) => { if (editingPlayer.id === meId) onSendMine(entry); else onSendFor(editingPlayer.id, entry); setEditing(null); }}
+          />
+        </Dialog>
       )}
-      {"error" in attempt && <span className="error">{attempt.error}</span>}
-      {"waiting" in attempt && <span className="hint">On attend : {attempt.waiting.join(", ")}.</span>}
-    </div>
+    </>
   );
 }

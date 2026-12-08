@@ -23,7 +23,7 @@ import { GameArt } from "./GameArt";
 import { gameImage } from "../games/themes";
 import { modeOf } from "../games/counter";
 import { RulesSheet } from "./RulesSheet";
-import { GuestEntryCard, HostEntryPanel } from "./entry";
+import { RoundOnline } from "./entry";
 import { Flip7Online } from "./Flip7Online";
 import type { ClaimData } from "../backend";
 import type { Entries, Entry } from "../guestEntry";
@@ -688,10 +688,10 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
             onSendMine={(entry) => setMyEntry({ r: match.rounds.length, entry })} onSendFor={() => {}}
           />
         )}
-        {readOnly && game.id !== "flip7" && game.guestEntry?.(match) && me && !finished && !ended && (
-          <GuestEntryCard
-            match={match} game={game} meId={me} entries={entries ?? {}} mine={myEntry?.entry ?? null}
-            onSubmit={(entry) => setMyEntry({ r: match.rounds.length, entry })} onWithdraw={() => setMyEntry(null)}
+        {readOnly && game.id !== "flip7" && game.guestEntry?.(match) && !finished && !ended && (
+          <RoundOnline
+            match={match} game={game} entries={entries ?? {}} meId={me ?? null} isHost={false} online={online ?? []}
+            onSendMine={(entry) => setMyEntry({ r: match.rounds.length, entry })} onSendFor={() => {}}
           />
         )}
         {hostEntryShown && game.id === "flip7" && (
@@ -702,7 +702,11 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
           />
         )}
         {hostEntryShown && game.id !== "flip7" && (
-          <HostEntryPanel match={match} game={game} entries={entries ?? {}} online={online ?? null} onEntries={onHostEntries} />
+          <RoundOnline
+            match={match} game={game} entries={entries ?? {}} meId={me ?? null} isHost online={online ?? []}
+            onSendMine={(entry) => setMyEntry({ r: match.rounds.length, entry })}
+            onSendFor={(id, entry) => onHostEntries?.({ [id]: entry })}
+          />
         )}
         {quickSteps && !readOnly && !finished && (
           <div className="card entry-card">
