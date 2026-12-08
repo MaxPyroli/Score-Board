@@ -119,7 +119,6 @@ button.card { text-align: left; width: 100%; }
 .board.compact .score.big { --fs: 1.05rem; }
 /* Beaucoup de joueurs : plusieurs lignes, avec un peu d'air entre elles. */
 .grid.many { row-gap: 4px; }
-.grid.many .crown-slot { height: 14px; }
 .board .grid.many .score.big { margin-top: 0; padding-top: 2px; padding-bottom: 2px; }
 .grid.many .name { font-size: .78rem; }
 .board .grid.many .score.big { --fs: 1.25rem; }
@@ -944,3 +943,14 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
 }
 .board .score.leader::after { content: none; }
 .board .name.me .name-text, .board .name.me { font-weight: 900; }
+
+/* Retouche de l'afficheur : couronne posée sur la plaquette du meneur (ne prend plus de place), plaquettes alignées en bas, scores plus grands. */
+.board .cell .score.big .crown { position: absolute; top: -9px; right: -14px; width: 22px; height: 16px; transform: rotate(14deg); }
+.board .cell { justify-content: flex-end; }
+.board .name { margin-bottom: 2px; }
+.board .score.big { --fs: 1.7rem; }
+.board.mid .score.big { --fs: 1.55rem; }
+.board.compact .score.big { --fs: 1.5rem; }
+.board .grid.many .score.big { --fs: 1.5rem; padding-top: 1px; padding-bottom: 1px; }
+.board { padding-top: 18px; }
+.grid.many { row-gap: 10px; }
