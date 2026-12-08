@@ -939,6 +939,7 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
 .board .cell .score.big {
   background: rgba(20, 8, 40, .55); color: #fff; font-weight: 800; border: 0; outline: none; border-radius: 12px;
   box-shadow: inset 0 3px 6px rgba(0, 0, 0, .55), inset 0 -1px 0 rgba(255, 255, 255, .18);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);  /* le décor derrière est flouté : chiffres plus lisibles */
 }
 .board .cell .score.big.leader {
   background: rgba(40, 22, 0, .6); color: #ffd45a; transform: none;
