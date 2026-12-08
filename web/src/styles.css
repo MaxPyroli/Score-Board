@@ -983,3 +983,5 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
 .game-wrap > .game { width: 100%; }
 .fav-star { position: absolute; z-index: 3; right: 10px; bottom: 12px; min-width: 38px; width: 38px; height: 38px; font-size: 1.25rem; line-height: 1; color: var(--text); }
 .fav-star.on { color: #c98a00; background: #fff3c4; border-color: #7a5410; }
+
+.choose-list { margin: 10px 0; max-height: 45dvh; overflow-y: auto; padding: 4px 4px 8px; }
