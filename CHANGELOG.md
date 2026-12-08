@@ -3,6 +3,7 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
+- Le bouton « Règles » (écrans larges) est de nouveau une pilule, plus un ovale.
 - Les puces à un ou deux caractères (0, 1, 2, 3…) sont des ronds parfaits.
 - Boutons : trois tailles fixes (petit, normal, grand), toujours parfaitement ronds, au lieu de réglages au cas par cas.
 - Tous les boutons clairs (contours, ronds, choix) ont le même fond blanc.
