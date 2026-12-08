@@ -50,4 +50,4 @@ Le bouton « Scanner le QR code » demande l'accès à l'appareil photo, uniquem
 
 Pour toute question : **contact@panamedev.fr**
 
-© 2026 Paname Dev · Pensé par Paname Dev et codé par Claude
+© 2026 Paname Dev · Codé par Claude, pensé par Paname Dev

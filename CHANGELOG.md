@@ -3,6 +3,7 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
+- Charte Paname Dev : la mention est toujours « Codé par Claude, pensé par Paname Dev » en entier, partout.
 - Charte Paname Dev : le slogan « Sans pub, sans pistage » n’apparaît plus en bas de l’accueil ni de l’écran-titre (il reste dans la page de confidentialité).
 - Play Party : nouvelle icône (un point entouré d'ondes) à la place du symbole wifi.
 - Play Party : un bloc « Play Party » à part sur l'accueil (le salon et les personnes connectées). La partie partagée est simplement celle que l'hôte ouvre : ouvrir une de ses parties pendant un salon la partage avec tout le monde ; sa fiche porte alors l'étiquette « En ligne ».
