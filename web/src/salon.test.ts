@@ -18,6 +18,12 @@ describe("Salon : contenu et membres", () => {
     expect(tarotModule.id).toBe("tarot");
   });
 
+  it("les couleurs de joueur voyagent avec la partie ; une couleur inconnue est ignorée", () => {
+    const colored: StoredMatch = { ...match, players: [{ id: "A", name: "A", color: "rouge" }, { id: "B", name: "B", color: "fuchsia" }, { id: "C", name: "C" }] };
+    const got = parseSalon(salonPayload("abc", colored))?.match;
+    expect(got?.players.map((p) => p.color)).toEqual(["rouge", undefined, undefined]);
+  });
+
   it("contenu illisible : refusé ; ancien format (une partie seule) : toujours lu", () => {
     expect(parseSalon("pas du json")).toBeNull();
     expect(parseSalon(JSON.stringify({ v: 1, type: "salon" }))).toBeNull();

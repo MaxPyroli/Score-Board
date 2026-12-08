@@ -124,7 +124,7 @@ button.card { text-align: left; width: 100%; }
 .board .grid.many .score.big { --fs: 1.25rem; }
 /* Le jeton s'adapte à la largeur de sa case : plus le score est long, plus le chiffre rétrécit (jamais de débordement). */
 .board .cell { container-type: inline-size; }
-.board .cell .score.big { font-size: min(var(--fs, 1.6rem), calc((100cqw - 20px) / (var(--len, 1) * .62))); padding-left: 6px; padding-right: 6px; max-width: 100%; box-sizing: border-box; }
+.board .cell .score.big { font-size: min(var(--fs, 1.6rem), calc((100cqw - 26px) / (var(--len, 1) * .66))); padding-left: 6px; padding-right: 6px; max-width: 100%; box-sizing: border-box; }
 .score.leader { color: var(--primary); }
 .score { position: relative; white-space: nowrap; }
 .score.leader::after { content: "★"; position: absolute; top: -.35em; right: -.8em; font-size: .5em; }
@@ -935,21 +935,22 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
   color: #fff; font: inherit; font-weight: 700; font-size: .8rem; border-radius: 10px;
 }
 
-/* Afficheur de score : « fenêtre » creusée, sans relief ni ombre portée (le style bouton est réservé à ce qui se touche). Meneur : liseré et chiffres dorés + couronne. */
+/* Afficheur de score : « autocollant » cartoon (contour d'encre épais, reflet), sans ombre portée ni relief : ce n'est pas un bouton.
+   Fond = couleur du joueur s'il en a une (sinon papier crème). Meneur : double contour doré + couronne. */
 .board .cell .score.big {
-  background: rgba(20, 8, 40, .55); color: #fff; font-weight: 800; border: 0; outline: none; border-radius: 12px;
-  box-shadow: inset 0 3px 6px rgba(0, 0, 0, .55), inset 0 -1px 0 rgba(255, 255, 255, .18);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);  /* le décor derrière est flouté : chiffres plus lisibles */
+  --ink-fixed: #2a2118;
+  position: relative; background: #fffaf0; color: var(--ink-fixed); font-weight: 900; border: 3px solid var(--ink-fixed); outline: none; border-radius: 16px;
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .12);
 }
-.board .cell .score.big.leader {
-  background: rgba(40, 22, 0, .6); color: #ffd45a; transform: none;
-  box-shadow: inset 0 3px 6px rgba(0, 0, 0, .6), 0 0 0 2px #ffd45a, 0 0 14px rgba(255, 212, 90, .55);
-}
+.board .cell .score.big::before { content: ""; position: absolute; left: 7px; top: 4px; width: 13px; height: 5px; border-radius: 5px; background: rgba(255, 255, 255, .6); transform: rotate(-12deg); pointer-events: none; }
+.board .cell.pc .score.big { background: var(--pc); color: #fff; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .2); -webkit-text-stroke: .16em var(--ink-fixed); paint-order: stroke fill; }
+.board .cell .score.big.leader { transform: none; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .15), 0 0 0 3px #ffd45a, 0 0 0 5px var(--ink-fixed); }
 .board .score.leader::after { content: none; }
-.board .name.me .name-text, .board .name.me { font-weight: 900; }
+.board .name { font-weight: 500; }
+.board .name.me .name-text, .board .name.me { font-weight: 900; }  /* en gras : seulement toi */
 
 /* Retouche de l'afficheur : couronne posée sur la plaquette du meneur (ne prend plus de place), plaquettes alignées en bas, scores plus grands. */
-.board .cell .score.big .crown { position: absolute; top: -9px; right: -14px; width: 22px; height: 16px; transform: rotate(14deg); }
+.board .cell .score.big .crown { position: absolute; top: -13px; right: -15px; width: 22px; height: 16px; transform: rotate(14deg); -webkit-text-stroke: 0; }
 .board .cell { justify-content: flex-end; }
 .board .name { margin-bottom: 2px; }
 .board .score.big { --fs: 1.7rem; }
@@ -992,3 +993,15 @@ button.f7-card:disabled { opacity: .3; filter: grayscale(.9); box-shadow: none; 
 :where(button.pressed, a.btn.pressed) { transition-duration: .04s; transform: translateY(2px); }
 .f7-open.pressed { transform: none; }
 .f7-player:has(.f7-open.pressed) { transform: translateY(3px); box-shadow: 0 1px 0 var(--cast-small); background: color-mix(in srgb, var(--primary) 14%, var(--surface)); }
+
+/* Choix de la couleur d'un joueur à la création de la partie. */
+.name-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.name-row .field { flex: 1; min-width: 0; }
+.swatch {
+  flex: none; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--c, var(--surface));
+  box-shadow: 0 3px 0 var(--cast-small, var(--ink)); --sink: 3px; --cast: var(--cast-small, var(--ink));
+}
+.swatch:not(.set):not(.on) { background: repeating-conic-gradient(var(--surface) 0 25%, var(--surface-2) 0 50%) 0 0 / 12px 12px; }
+.swatch.on { outline: 3px solid var(--primary); outline-offset: 2px; }
+.swatch:disabled { opacity: .3; }
+.palette { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; background: var(--surface-2); }

@@ -16,8 +16,9 @@ Elle se complète **au fil de l'eau** : à chaque décision de design prise avec
 | --- | --- |
 | Boutons | Pilule (coins très arrondis), fond blanc pour les boutons clairs, couleur du jeu pour l'action principale. Enfoncement visible à chaque clic : géré par un seul « moteur de bouton » (`web/src/pressEngine.ts`). |
 | Puces à 1–2 chiffres (0, 1, 2, 3…) | Rond parfait (largeur = hauteur). |
-| Scores | « Fenêtre » creusée (fond sombre translucide + flou du décor derrière), jamais en relief. Le meneur : liseré, chiffres dorés et couronne posée sur le coin. |
-| Pseudo de l'utilisateur (Play Party) | En gras, sans autre marque. |
+| Scores | « Autocollant » cartoon : contour d'encre épais, petit reflet, fond = couleur du joueur (ou papier crème s'il n'en a pas), chiffres blancs cerclés d'encre ; jamais d'ombre portée ni de relief, pas penché. Le meneur : double contour (doré puis encre) et couronne posée sur le coin. La taille des chiffres s'adapte à la largeur de la case. |
+| Couleur d'un joueur | Facultative, choisie à la création parmi 8 couleurs de pions (rouge, bleu, vert, jaune, noir, rose, orange, gris). Elle colore le fond de son cadre de score ; chaque couleur n'est prise qu'une fois par partie. |
+| Pseudo de l'utilisateur (Play Party) | En gras, **seul** à l'être (les autres noms sont en poids normal), sans autre marque. |
 | Noms de joueurs longs | Deux lignes maximum, police qui rétrécit avec la longueur. |
 | Beaucoup de joueurs (plus de 12) | Tableau classé par score, réduit aux 8 meilleurs, collé en haut ; bouton « Voir les N joueurs ». |
 | Rouge | Réservé aux actions qui détruisent ou aux problèmes. |
@@ -31,4 +32,5 @@ Elle se complète **au fil de l'eau** : à chaque décision de design prise avec
 
 ## Journal des décisions
 
+- **9 déc. 2026** : couleurs de joueur (fond du cadre de score, choix à la création) ; scores en « autocollant » cartoon (fini les fenêtres creusées « panneau de bus ») ; pseudo en gras seulement pour soi ; pas de cadre penché.
 - **8 déc. 2026** : règle « le style bouton = cliquable » ; scores en fenêtre creusée avec flou ; boutons blancs partout ; puces courtes rondes ; moteur de bouton commun ; formule « On attend plus que : … » ; Flip 7 : « Doublon » ; Play Party : même écran pour tous, chacun ne touche que sa ligne.

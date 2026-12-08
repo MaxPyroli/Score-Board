@@ -3,6 +3,8 @@
 export interface Player {
   id: string;
   name: string;
+  /** Couleur de pion choisie (facultative) : nom de la couleur, voir `playerColors.ts`. */
+  color?: string;
 }
 
 /** Une partie : joueurs + liste ordonnée de manches (texte JSON opaque, propre à chaque jeu). */
