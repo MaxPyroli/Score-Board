@@ -83,6 +83,8 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
   /** Invité d'un salon : il ne peut pas lancer de partie, seulement voir les jeux et leurs règles. */
   const guestOnly = online.guest.kind === "live" && !online.guest.ended;
   const [waitHost, setWaitHost] = useState(false);
+  /** Jeu touché alors qu'une partie est déjà en cours : on propose de la reprendre ou d'en lancer une nouvelle. */
+  const [choose, setChoose] = useState<GameDefinition | null>(null);
   const [ticket, setTicket] = useState<TicketKind | null>(null);
   // Les parties terminées vont dans l'historique ; l'accueil ne montre que celles en cours.
   const ongoing = matches.filter((m) => !isFinished(m));
@@ -157,7 +159,7 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
               return (
                 <div key={g.id} className="game-wrap">
                 <button
-                  className={`card game ${bg ? "has-bg" : ""} ${g.assistant && assistant ? "assist-on" : ""}`} data-game={g.id} onClick={() => (guestOnly ? setWaitHost(true) : onNew(g))}
+                  className={`card game ${bg ? "has-bg" : ""} ${g.assistant && assistant ? "assist-on" : ""}`} data-game={g.id} onClick={() => (guestOnly ? setWaitHost(true) : ongoing.some((m) => m.moduleId === g.id) ? setChoose(g) : onNew(g))}
                   style={bg ? ({ "--bg-url": `url("${bg}")` } as React.CSSProperties) : undefined}
                 >
                   <span className="box-frame" aria-hidden="true" />
@@ -211,6 +213,31 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
         </span>
         <span>{COPYRIGHT} · {CREDIT_SHORT}</span>
       </footer>
+      {choose && (() => {
+        const mine = ongoing.filter((m) => m.moduleId === choose.id);
+        return (
+          <Dialog title={`${choose.displayName} : partie en cours`} onClose={() => setChoose(null)}>
+            <p className="hint">{mine.length > 1 ? "Tu as déjà des parties de ce jeu." : "Tu as déjà une partie de ce jeu."} Tu la reprends ou tu en lances une nouvelle ?</p>
+            <div className="list choose-list">
+              {mine.map((m) => {
+                const totals = choose.totals(m);
+                const lead = m.rounds.length > 0 ? choose.leaderId(m) : null;
+                return (
+                  <MatchTicket
+                    key={m.id} match={m} game={choose} status="Reprendre" onOpen={() => { setChoose(null); onOpen(m); }}
+                    onDelete={() => { setChoose(null); setToDelete(m); }}
+                    scores={m.players.map((p) => ({ name: p.name, total: plain(totals[p.id] ?? 0), lead: p.id === lead }))}
+                  />
+                );
+              })}
+            </div>
+            <div className="buttons">
+              <button className="btn" onClick={() => { const g = choose; setChoose(null); onNew(g); }}>Nouvelle partie</button>
+              <button className="btn outline" onClick={() => setChoose(null)}>Annuler</button>
+            </div>
+          </Dialog>
+        );
+      })()}
       {ticket && <TicketSheet kind={ticket} onClose={() => setTicket(null)} />}
       {waitHost && (
         <Dialog title="Attends l'hôte" onClose={() => setWaitHost(false)}>
