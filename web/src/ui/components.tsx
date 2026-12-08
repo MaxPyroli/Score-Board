@@ -30,7 +30,7 @@ export function Score({ value, withSign, big, leader }: { value: number; withSig
 
 export function Chip({ label, selected, onClick, disabled }: { label: string; selected: boolean; onClick(): void; disabled?: boolean }) {
   return (
-    <button type="button" className={`chip ${selected ? "on" : ""}`} aria-pressed={selected} disabled={disabled} onClick={onClick}>
+    <button type="button" className={`chip ${selected ? "on" : ""} ${label.length <= 2 ? "short" : ""}`} aria-pressed={selected} disabled={disabled} onClick={onClick}>
       {label}
     </button>
   );
