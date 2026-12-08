@@ -3,6 +3,7 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
+- Les puces à un ou deux caractères (0, 1, 2, 3…) sont des ronds parfaits.
 - Boutons : trois tailles fixes (petit, normal, grand), toujours parfaitement ronds, au lieu de réglages au cas par cas.
 - Tous les boutons clairs (contours, ronds, choix) ont le même fond blanc.
 - Nouvel afficheur de score : plaquettes épaisses façon jeu de société à la place des jetons ronds, plaquette dorée relevée avec couronne pour le meneur (plus d’étoile), et ton pseudo en gras en Play Party.

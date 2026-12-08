@@ -967,3 +967,6 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
 .big-btn, .fab { min-height: var(--btn-l); padding: 8px 30px; }
 .btn.title-btn { border-radius: 22px; padding: 16px 18px; align-items: flex-start; justify-content: flex-start; text-align: left; gap: 2px; }
 .btn.small.rules-btn, .f7-bustbtn { border-radius: 50%; }
+
+/* Puces à 1 ou 2 caractères (0, 1, 2, 3…) : un rond parfait. */
+.chip.short { width: var(--btn-s); min-width: var(--btn-s); padding: 0; }
