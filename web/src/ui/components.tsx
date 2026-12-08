@@ -25,7 +25,7 @@ export function Score({ value, withSign, big, leader }: { value: number; withSig
   // Très grands nombres (compteurs libres) : on réduit la taille plutôt que de déborder.
   const size = text.length > 9 ? "vlong" : text.length > 6 ? "long" : "";
   const cls = ["score", big ? "big" : "", leader ? "leader" : "", size, withSign ? (value > 0 ? "pos" : value < 0 ? "neg" : "") : ""];
-  return <span className={cls.join(" ")}>{text}</span>;
+  return <span className={cls.join(" ")} style={{ "--len": text.length } as CSSProperties}>{text}</span>;
 }
 
 export function Chip({ label, selected, onClick, disabled }: { label: string; selected: boolean; onClick(): void; disabled?: boolean }) {

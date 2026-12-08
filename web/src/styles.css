@@ -115,12 +115,15 @@ button.card { text-align: left; width: 100%; }
 .board .dot.recent { background: rgba(255,255,255,.6); }
 .score { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1rem; }
 .score.big { font-size: 1.6rem; margin-top: 2px; }
-.board.mid .score.big { font-size: 1.3rem; }
-.board.compact .score.big { font-size: 1.05rem; }
+.board.mid .score.big { --fs: 1.3rem; }
+.board.compact .score.big { --fs: 1.05rem; }
 /* Beaucoup de joueurs : plusieurs lignes, avec un peu d'air entre elles. */
 .grid.many { row-gap: 12px; }
 .grid.many .name { font-size: .78rem; }
-.board .grid.many .score.big { font-size: 1.25rem; }
+.board .grid.many .score.big { --fs: 1.25rem; }
+/* Le jeton s'adapte à la largeur de sa case : plus le score est long, plus le chiffre rétrécit (jamais de débordement). */
+.board .cell { container-type: inline-size; }
+.board .cell .score.big { font-size: min(var(--fs, 1.6rem), calc((100cqw - 20px) / (var(--len, 1) * .62))); padding-left: 6px; padding-right: 6px; max-width: 100%; box-sizing: border-box; }
 .score.leader { color: var(--primary); }
 .score { position: relative; white-space: nowrap; }
 .score.leader::after { content: "★"; position: absolute; top: -.35em; right: -.8em; font-size: .5em; }
@@ -590,8 +593,9 @@ button:focus-visible, a:focus-visible, .chip:focus-visible, .btn:focus-visible {
 .btn.small { padding-left: 12px; padding-right: 12px; }
 .score.long { font-size: .8rem; }
 .score.vlong { font-size: .62rem; }
-.score.big.long { font-size: 1.15rem; }
-.score.big.vlong { font-size: .85rem; }
+/* Manches : le score rétrécit pour tenir dans sa case, même à 7 chiffres. */
+.round .cell { container-type: inline-size; }
+.round .cell .score { font-size: min(1rem, calc((100cqw - 2px) / (var(--len, 1) * .62))); }
 .cell .score { max-width: 100%; }
 .ticket-score { max-width: 100%; min-width: 0; }
 .ticket-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 9em; }
