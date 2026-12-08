@@ -14,6 +14,7 @@ import { makeTapCounter, setBetaMode, useBetaMode } from "../betaMode";
 import { ASSISTANT_FEATURE, setAssistantEnabled, useAssistant } from "../assistant";
 import { IS_BETA, PUBLIC_URL } from "../channel";
 import { CONTACT_EMAIL, CONTACT_URL, COPYRIGHT, CREDIT_SHORT, versionLabel } from "../version";
+import { sortFavoritesFirst, useFavorites } from "../favorites";
 import { ticketFormAvailable, type TicketKind } from "../ticket";
 import { TicketSheet } from "./TicketSheet";
 import { useMe } from "../me";
@@ -77,6 +78,7 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
   const assistant = useAssistant();
   const online = useOnline();
   const betaOn = useBetaMode();
+  const { favorites, toggle: toggleFav } = useFavorites();
   const tap = useMemo(() => makeTapCounter(), []);
   /** Invité d'un salon : il ne peut pas lancer de partie, seulement voir les jeux et leurs règles. */
   const guestOnly = online.guest.kind === "live" && !online.guest.ended;
@@ -148,12 +150,14 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
         )}
         <Section title={guestOnly ? "Les jeux" : "Nouvelle partie"}>
           <div className="games">
-            {GAMES.filter((g) => !g.beta || betaOn).map((g) => {
+            {sortFavoritesFirst(GAMES.filter((g) => !g.beta || betaOn), favorites).map((g) => {
               const bg = gameImage(g.id, "bg");
               const logo = gameImage(g.id, "logo");
+              const fav = favorites.includes(g.id);
               return (
+                <div key={g.id} className="game-wrap">
                 <button
-                  key={g.id} className={`card game ${bg ? "has-bg" : ""} ${g.assistant && assistant ? "assist-on" : ""}`} data-game={g.id} onClick={() => (guestOnly ? setWaitHost(true) : onNew(g))}
+                  className={`card game ${bg ? "has-bg" : ""} ${g.assistant && assistant ? "assist-on" : ""}`} data-game={g.id} onClick={() => (guestOnly ? setWaitHost(true) : onNew(g))}
                   style={bg ? ({ "--bg-url": `url("${bg}")` } as React.CSSProperties) : undefined}
                 >
                   <span className="box-frame" aria-hidden="true" />
@@ -169,6 +173,12 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
                     </span>
                   )}
                 </button>
+                <button
+                  type="button" className={`icon round fav-star ${fav ? "on" : ""}`} aria-pressed={fav}
+                  aria-label={fav ? `Retirer ${g.displayName} des favoris` : `Ajouter ${g.displayName} aux favoris`}
+                  onClick={() => toggleFav(g.id)}
+                >{fav ? "★" : "☆"}</button>
+                </div>
               );
             })}
           </div>

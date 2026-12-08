@@ -3,6 +3,7 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
+- Jeux favoris : une étoile sur chaque carte de jeu de l’accueil ; les favoris passent en premier (gardés sur l’appareil).
 - Les fenêtres de score floutent le décor derrière elles pour que les chiffres restent lisibles.
 - Règle : le style « bouton » (relief, ombre pleine) est réservé à ce qui se touche. Scores du tableau, des fiches de parties et du classement : fenêtres creusées, sans relief. Flip 7 : toute la ligne d’un joueur ouvre la saisie.
 - Mode sombre : les plaquettes de score gardent leur contour foncé ; les puces de noms courts (Cy, Di…) ne sont plus déformées.

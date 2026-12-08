@@ -977,3 +977,9 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
 /* Scores affichés sur la fiche d'une partie en cours : pastilles creusées, pas de relief (ce n'est pas un bouton, toute la fiche l'est). */
 .ticket-score { border: 0; background: color-mix(in srgb, var(--text) 9%, var(--surface)); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .2), inset 0 -1px 0 rgba(255, 255, 255, .25); }
 .ticket-score.lead { background: linear-gradient(180deg, #ffe18a, #f2b84b); color: #5a3a00; box-shadow: inset 0 2px 4px rgba(90, 58, 0, .35), 0 0 0 1.5px #d9a21f; }
+
+/* Jeux favoris : une étoile sur chaque carte de jeu (bouton à part, la carte entière ouvre la partie). */
+.game-wrap { position: relative; display: grid; }
+.game-wrap > .game { width: 100%; }
+.fav-star { position: absolute; z-index: 3; right: 10px; bottom: 12px; min-width: 38px; width: 38px; height: 38px; font-size: 1.25rem; line-height: 1; color: var(--text); }
+.fav-star.on { color: #c98a00; background: #fff3c4; border-color: #7a5410; }
