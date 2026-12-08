@@ -3,6 +3,7 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
+- La pastille verte de connexion n’est plus rognée en haut quand elle pulse.
 - Couleurs de joueur (facultatives) : à la création, une pastille par joueur pour choisir sa couleur de pion ; elle colore le fond de son cadre de score. Les cadres de score passent en « autocollants » cartoon, et seul ton pseudo est en gras.
 - Textes : « On attend plus que : … » en Play Party.
 - Flip 7 : « a sauté » devient « Doublon » (piocher un numéro déjà devant soi élimine de la manche : 0 point) ; en Play Party on peut annuler un doublon.
