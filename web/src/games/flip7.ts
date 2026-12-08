@@ -31,7 +31,9 @@ export function flip7Score(h: Flip7Hand): Flip7Result {
 }
 
 const toggled = <T,>(list: T[], v: T): T[] => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
-export const withNumberToggled = (h: Flip7Hand, n: number): Flip7Hand => ({ ...h, numbers: toggled(h.numbers, n) });
+/** Au 7e numéro différent la manche s'arrête (Flip 7) : on ne peut donc pas en avoir plus de 7 ; on peut toujours en retirer. */
+export const withNumberToggled = (h: Flip7Hand, n: number): Flip7Hand =>
+  !h.numbers.includes(n) && new Set(h.numbers).size >= FLIP7_SEVEN ? h : { ...h, numbers: toggled(h.numbers, n) };
 export const withBonusToggled = (h: Flip7Hand, n: number): Flip7Hand => ({ ...h, bonuses: toggled(h.bonuses, n) });
 
 /** Saisie d'un joueur : ses cartes, ou un total tapé à la main (ex. manche enregistrée avant l'aide au décompte). */

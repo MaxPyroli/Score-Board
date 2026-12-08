@@ -288,6 +288,16 @@ describe("Compteur libre : modes", () => {
 import { emptyFlip7Hand, flip7Score, withBonusToggled, withNumberToggled } from "./flip7";
 
 describe("Flip 7 : décompte d'une main", () => {
+  it("refuse un 8e numéro (la manche s'arrête au 7e) mais permet d'en retirer", () => {
+    let h = emptyFlip7Hand();
+    for (const n of [0, 1, 2, 3, 4, 5, 6, 7, 8]) h = withNumberToggled(h, n);
+    expect(h.numbers).toHaveLength(7);
+    expect(h.numbers).not.toContain(7);
+    h = withNumberToggled(h, 3);
+    expect(h.numbers).toHaveLength(6);
+    h = withNumberToggled(h, 7);
+    expect(h.numbers).toContain(7);
+  });
   it("additionne les numéros et les bonus", () => {
     let h = emptyFlip7Hand();
     expect(flip7Score(h).total).toBe(0);
