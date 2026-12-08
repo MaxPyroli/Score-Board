@@ -621,7 +621,7 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
             {(p) => (
               <>
                 {lead && <span className="crown-slot" aria-hidden={p.id !== lead}>{p.id === lead && <Crown />}</span>}
-                <span className="name">
+                <span className={`name ${p.id === me ? "me" : ""}`}>
                   {online && (() => {
                     // Point vert qui respire = connecté ; point vide = déconnecté depuis peu ; rien = personne n'est associé à ce joueur.
                     const state = online.includes(p.id) ? "on" : recent.includes(p.id) ? "recent" : null;
