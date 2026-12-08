@@ -6,7 +6,8 @@ import { GAMES, type GameDefinition, type Values } from "../games/registry";
 import { forgetGroup, loadGroups, newId, rememberGroup } from "../store";
 import { Meeple } from "./Meeple";
 import { Crown, MoreIcon } from "./PlusMinus";
-import { OnlineButton } from "./online";
+import { OnlineButton, OnlineIcon } from "./online";
+import type { Member } from "../session";
 import { useOnline } from "./OnlineProvider";
 import { ChangelogSheet } from "./ChangelogSheet";
 import { PrivacySheet } from "./PrivacySheet";
@@ -34,10 +35,16 @@ const dateFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "sh
 const MAX_TICKET_SCORES = 8;
 
 /** Fiche de partie : une « tranche » colorée aux couleurs du jeu, les scores en jetons, un pointillé avant la corbeille. */
-function MatchTicket({ match, game, status, scores, onOpen, onDelete }: {
+function MatchTicket({ match, game, status, scores, members, onOpen, onDelete, onPlayParty }: {
   match: StoredMatch; game: GameDefinition; status: string;
-  scores: { name: string; total: string; lead: boolean }[];
-  onOpen(): void; onDelete(): void;
+  scores: { name: string; total: string; lead: boolean; online?: boolean }[];
+  /** Partie du salon : personnes connectées qui ne sont pas des joueurs (elles regardent), affichées sous les scores. */
+  members?: Member[];
+  onOpen(): void;
+  /** Partie hors salon : corbeille. */
+  onDelete?: () => void;
+  /** Partie du salon : bouton Play Party (à la place de la corbeille). */
+  onPlayParty?: () => void;
 }) {
   return (
     <div className="card ticket" data-game={match.moduleId}>
@@ -49,14 +56,45 @@ function MatchTicket({ match, game, status, scores, onOpen, onDelete }: {
           <span className="ticket-scores">
             {scores.slice(0, MAX_TICKET_SCORES).map((sc, i) => (
               <span key={i} className={`ticket-score ${sc.lead ? "lead" : ""}`}>
-                {sc.lead && <span aria-label="en tête">★</span>}<span className="ticket-name">{sc.name}</span> <b>{sc.total}</b>
+                {sc.online && <i className="online-dot inline" role="img" aria-label="connecté" />}{sc.lead && <span aria-label="en tête">★</span>}<span className="ticket-name">{sc.name}</span> <b>{sc.total}</b>
               </span>
             ))}
             {scores.length > MAX_TICKET_SCORES && <span className="ticket-score more">+{scores.length - MAX_TICKET_SCORES}</span>}
           </span>
+          {members && members.length > 0 && <TicketMembers members={members} />}
         </span>
       </button>
-      <button className="ticket-trash" aria-label="Supprimer la partie" onClick={onDelete}>🗑</button>
+      {onPlayParty
+        ? <button className="ticket-trash ticket-party" aria-label="Play Party" onClick={onPlayParty}><OnlineIcon /></button>
+        : onDelete && <button className="ticket-trash" aria-label="Supprimer la partie" onClick={onDelete}>🗑</button>}
+    </div>
+  );
+}
+
+/** Personnes connectées au salon, avec une pastille verte chacune. */
+function TicketMembers({ members }: { members: Member[] }) {
+  return (
+    <span className="ticket-members" aria-label="Connectés au salon">
+      {members.map((m) => (
+        <span key={m.uid} className="ticket-member"><i className="online-dot inline" aria-hidden="true" />{m.name}{m.host && <small>hôte</small>}</span>
+      ))}
+    </span>
+  );
+}
+
+/** Salon ouvert sans partie lancée : même fiche, aux couleurs du salon. */
+function SalonTicket({ host, members, onOpen }: { host: boolean; members: Member[]; onOpen(): void }) {
+  return (
+    <div className="card ticket" data-game="salon">
+      <button className="ticket-main" onClick={onOpen}>
+        <span className="ticket-spine" aria-hidden="true"><span>En ligne</span></span>
+        <span className="ticket-body">
+          <strong>Play Party · salon ouvert</strong>
+          <span className="hint">{host ? "Choisis un jeu ci-dessous pour le lancer avec tout le monde." : "L'hôte va lancer une partie : elle s'ouvrira toute seule."}</span>
+          <TicketMembers members={members} />
+        </span>
+      </button>
+      <button className="ticket-trash ticket-party" aria-label="Play Party" onClick={onOpen}><OnlineIcon /></button>
     </div>
   );
 }
@@ -89,20 +127,30 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
     <div className="screen home-screen">
       <TopBar title={<><Meeple />Score Board</>} actions={<OnlineButton active={online.active} onClick={online.open} />} />
       <main className="content">
-        {online.active && (
-          <div className="card salon-banner">
-            <button className="salon-info" onClick={online.open}>
-              <span className="online-dot inline" aria-hidden="true" />
-              <strong>Salon</strong>
-              <span className="hint">{online.members.length} connecté{online.members.length > 1 ? "s" : ""}</span>
-            </button>
-            {onOpenLive && <button className="btn small" onClick={onOpenLive}>Retourner à la partie</button>}
-          </div>
-        )}
-        {ongoing.length > 0 && (
+        {(online.active || ongoing.length > 0) && (
         <Section title="Parties en cours">
           <div className="list">
-            {ongoing.map((m) => {
+            {online.active && (() => {
+              // Partie du salon : celle de l'hôte (enregistrée sur cet appareil) ou, pour un invité, celle que l'hôte a lancée.
+              const salonMatch = online.host ? matches.find((m) => m.id === online.host?.matchId) : online.guest.kind === "live" ? online.guest.match : null;
+              const salonGame = salonMatch && GAMES.find((g) => g.id === salonMatch.moduleId);
+              if (!salonMatch || !salonGame) return <SalonTicket key="salon" host={!!online.host} members={online.members} onOpen={online.open} />;
+              const totals = salonGame.totals(salonMatch);
+              const lead = salonMatch.rounds.length > 0 ? salonGame.leaderId(salonMatch) : null;
+              // Les joueurs connectés (pseudo = nom du joueur) ont une pastille verte sur leur score ; les autres connectés « regardent ».
+              const norm = (n: string) => n.trim().toLowerCase();
+              const playerNames = new Set(salonMatch.players.map((p) => norm(p.name)));
+              const connected = new Set(online.members.map((m) => norm(m.name)));
+              return (
+                <MatchTicket
+                  key="salon" match={salonMatch} game={salonGame} status="En ligne"
+                  members={online.members.filter((m) => !playerNames.has(norm(m.name)))}
+                  onOpen={() => (online.host ? onOpen(salonMatch) : onOpenLive?.())} onPlayParty={online.open}
+                  scores={salonMatch.players.map((p) => ({ name: p.name, total: plain(totals[p.id] ?? 0), lead: p.id === lead, online: connected.has(norm(p.name)) }))}
+                />
+              );
+            })()}
+            {ongoing.filter((m) => m.id !== online.host?.matchId).map((m) => {
               const game = GAMES.find((g) => g.id === m.moduleId);
               if (!game) return null;
               const totals = game.totals(m);

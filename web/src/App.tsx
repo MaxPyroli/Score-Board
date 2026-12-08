@@ -225,6 +225,7 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
         onNew={() => setShowTitle(false)}
         onList={() => setShowTitle(false)}
         onResume={(m) => { setShowTitle(false); nav.push({ kind: "match", matchId: m.id }); }}
+        live={live?.match && gameById(live.match.moduleId) ? { game: gameById(live.match.moduleId)!.displayName, onOpen: () => { setShowTitle(false); nav.push({ kind: "live" }); } } : undefined}
       />
     );
 
@@ -288,7 +289,8 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
   const game = match && gameById(match.moduleId);
   if (!match || !game) return <Missing onBack={nav.back} />;
 
-  if (screen.kind === "match")
+  if (screen.kind === "match") {
+    if (online.host) presetMe(match, online.pseudo); // l'hôte du salon est le joueur qui porte son pseudo : pas de « Qui es-tu ? »
     return (
       <>
       <MatchScreen
@@ -327,6 +329,7 @@ function Screens({ onIdle }: { onIdle(idle: boolean): void }) {
       />
       </>
     );
+  }
 
   const index = screen.index;
   return (

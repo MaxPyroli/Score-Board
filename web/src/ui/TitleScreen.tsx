@@ -8,7 +8,7 @@ import { Meeple } from "./Meeple";
  * Écran-titre à l'ouverture de l'appli : trois gros boutons, avant la liste des jeux.
  * Pas affiché quand on actualise en pleine partie (on y retourne directement).
  */
-export function TitleScreen({ matches, onNew, onResume, onList }: {
+export function TitleScreen({ matches, onNew, onResume, onList, live }: {
   matches: StoredMatch[];
   /** « Nouvelle partie » : ouvre la liste des jeux. */
   onNew(): void;
@@ -16,6 +16,8 @@ export function TitleScreen({ matches, onNew, onResume, onList }: {
   onResume(m: StoredMatch): void;
   /** Plusieurs parties en cours : ouvre la liste. */
   onList(): void;
+  /** Invité d'un salon dont l'hôte a lancé une partie : nom du jeu et retour dans la partie. */
+  live?: { game: string; onOpen(): void };
 }) {
   const online = useOnline();
   const ongoing = matches.filter((m) => !isFinished(m));
@@ -35,7 +37,13 @@ export function TitleScreen({ matches, onNew, onResume, onList }: {
             <strong>Nouvelle partie</strong>
             <span>Choisis un jeu et compte les points</span>
           </button>
-          {last && lastGame && (
+          {live && (
+            <button className="btn title-btn" onClick={live.onOpen}>
+              <strong>Retourner à la partie</strong>
+              <span>{live.game} · en ligne dans ton salon</span>
+            </button>
+          )}
+          {!live && last && lastGame && (
             <button className="btn title-btn" onClick={() => (ongoing.length === 1 ? onResume(last) : onList())}>
               <strong>{ongoing.length === 1 ? "Reprendre ma partie" : `Mes parties en cours · ${ongoing.length}`}</strong>
               <span>{ongoing.length === 1 ? `${lastGame.displayName} · ${last.players.map((p) => p.name).join(", ")}` : `La dernière : ${lastGame.displayName}`}</span>

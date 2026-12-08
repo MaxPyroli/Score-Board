@@ -3,6 +3,7 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
+- Accueil : le salon (Play Party) et sa partie en cours sont réunis dans « Parties en cours », avec une pastille verte sur chaque joueur connecté ; l'hôte du salon n'a plus à dire qui il est.
 - Play Party : bouton « Partager l'invitation » qui ouvre le menu de partage du téléphone (messages, WhatsApp…) avec le code et le lien du salon.
 - Ordinateur et tablette : la liste des jeux et les parties en cours s'affichent en grille (2 ou 3 colonnes) sur une page plus large.
 - Play Party : une notification en haut de l'écran quand quelqu'un rejoint ou quitte le salon (avec une petite vibration sur Android).
