@@ -3,6 +3,7 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
+- Règle : le style « bouton » (relief, ombre pleine) est réservé à ce qui se touche. Scores du tableau, des fiches de parties et du classement : fenêtres creusées, sans relief. Flip 7 : toute la ligne d’un joueur ouvre la saisie.
 - Mode sombre : les plaquettes de score gardent leur contour foncé ; les puces de noms courts (Cy, Di…) ne sont plus déformées.
 - Le bouton « Règles » a la même hauteur que les boutons ronds de la barre du haut.
 - Les puces à un ou deux caractères (0, 1, 2, 3…) sont des ronds parfaits.
