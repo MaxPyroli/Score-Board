@@ -3,6 +3,7 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
+- Textes : « On attend plus que : … » en Play Party.
 - Flip 7 : « a sauté » devient « Doublon » (piocher un numéro déjà devant soi élimine de la manche : 0 point) ; en Play Party on peut annuler un doublon.
 - Tous les boutons ont la même animation d’enfoncement (un seul « moteur de bouton » pour toute l’appli).
 - Play Party, tous les jeux à saisie par les joueurs (Skyjo, 6 qui prend, Compteur libre…) : le même écran pour tout le monde, une ligne par joueur qui se remplit en direct ; chacun ne touche que sa ligne.
