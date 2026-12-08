@@ -932,3 +932,15 @@ button.f7-card:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ca
   position: relative; z-index: 1; display: block; width: 100%; margin-top: 8px; padding: 6px 8px; border: 0; background: rgba(255, 255, 255, .14);
   color: #fff; font: inherit; font-weight: 700; font-size: .8rem; border-radius: 10px;
 }
+
+/* Afficheur de score : plaquettes épaisses façon jeu de société (même style que les boutons). Meneur : plaquette dorée, relevée, avec la couronne. Toi : pseudo en gras. */
+.board .cell .score.big {
+  background: #fff; color: #2a2118; font-weight: 800; border: 2.5px solid var(--ink); outline: none; border-radius: 12px;
+  box-shadow: 0 4px 0 var(--ink), inset 0 -4px 0 rgba(0, 0, 0, .1);
+}
+.board .cell .score.big.leader {
+  background: linear-gradient(180deg, #ffe18a, #f2b84b); color: #3f2a00; transform: translateY(-4px) rotate(-2deg);
+  box-shadow: 0 6px 0 var(--ink), 0 0 16px rgba(255, 214, 102, .65), inset 0 -4px 0 rgba(0, 0, 0, .12);
+}
+.board .score.leader::after { content: none; }
+.board .name.me .name-text, .board .name.me { font-weight: 900; }
