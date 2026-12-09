@@ -27,13 +27,13 @@ describe("message de fin", () => {
     expect(finalMessage(ranked, "A")).toEqual({ headline: "Tu as perdu", detail: "Bob gagne · tu finis 3e sur 4 avec 10 points." });
   });
   it("sans choix de joueur : résultat général", () => {
-    expect(finalMessage(ranked, null).headline).toBe("Bob gagne la partie !");
+    expect(finalMessage(ranked, null).headline).toBe("Bob gagne la partie\u00a0!");
   });
   it("égalité en tête", () => {
     const tie = ranking(players, { A: 30, B: 30, C: 1, D: 0 }, false);
     expect(finalMessage(tie, "A").headline).toBe("Victoire à égalité !");
     expect(finalMessage(tie, "C").detail).toBe("Ana et Bob gagnent à égalité · tu finis 3e sur 4 avec 1 point.");
-    expect(finalMessage(tie, null).headline).toBe("Ana et Bob gagnent à égalité !");
+    expect(finalMessage(tie, null).headline).toBe("Ana et Bob gagnent à égalité\u00a0!");
   });
   it("réglage de fin de partie", () => {
     const m: StoredMatch = { id: "m", moduleId: "free", players, rounds: [], settings: {}, createdAt: 0 };

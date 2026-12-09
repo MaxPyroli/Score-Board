@@ -783,7 +783,7 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
                       <>
                         {match.players.length > 6 && <span className="name">{p.name}</span>}
                         <span className="with-badge">
-                          <Score value={roundScores[index][p.id] ?? 0} withSign />
+                          <Score value={roundScores[index][p.id] ?? 0} withSign invert={game.lowestWins(match)} />
                           {badges[p.id] && <span className="x2" title="Points doublés">{badges[p.id]}</span>}
                         </span>
                       </>

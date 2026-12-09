@@ -21,11 +21,12 @@ export function PlayerGrid({ players, children, className = "" }: { players: Pla
   );
 }
 
-export function Score({ value, withSign, big, leader }: { value: number; withSign?: boolean; big?: boolean; leader?: boolean }) {
+/** `invert` : jeux où moins de points c'est mieux (Skyjo, 6 qui prend…) : un score positif est mauvais (rouge), un négatif est bon (vert). */
+export function Score({ value, withSign, big, leader, invert }: { value: number; withSign?: boolean; big?: boolean; leader?: boolean; invert?: boolean }) {
   const text = withSign ? signed(value) : plain(value);
   // Très grands nombres (compteurs libres) : on réduit la taille plutôt que de déborder.
   const size = text.length > 9 ? "vlong" : text.length > 6 ? "long" : "";
-  const cls = ["score", big ? "big" : "", leader ? "leader" : "", size, withSign ? (value > 0 ? "pos" : value < 0 ? "neg" : "") : ""];
+  const cls = ["score", big ? "big" : "", leader ? "leader" : "", size, withSign ? (value > 0 ? (invert ? "neg" : "pos") : value < 0 ? (invert ? "pos" : "neg") : "") : ""];
   return <span className={cls.join(" ")} style={{ "--len": text.length } as CSSProperties}>{text}{big && leader && <Crown />}</span>;
 }
 

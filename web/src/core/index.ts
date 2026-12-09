@@ -172,7 +172,7 @@ export function finalMessage(ranked: RankedPlayer[], meId: string | null): { hea
   const winnerNames = winners.map((w) => w.player.name).join(" et ");
   const winnerText = winners.length === 1 ? `${winnerNames} gagne` : `${winnerNames} gagnent à égalité`;
   const me = meId === null ? undefined : ranked.find((r) => r.player.id === meId);
-  if (!me) return { headline: winners.length === 1 ? `${winnerNames} gagne la partie !` : `${winnerNames} gagnent à égalité !`, detail: "" };
+  if (!me) return { headline: winners.length === 1 ? `${winnerNames} gagne la partie\u00a0!` : `${winnerNames} gagnent à égalité\u00a0!`, detail: "" };
   const score = `${plain(me.total)} point${Math.abs(me.total) > 1 ? "s" : ""}`;
   if (me.rank === 1) {
     return {
