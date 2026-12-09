@@ -1008,3 +1008,9 @@ button.f7-card:disabled { opacity: .3; filter: grayscale(.9); box-shadow: none; 
 
 /* La pastille verte de connexion pulse au-delà de son rond : le conteneur du nom ne doit pas la rogner (seul le texte du nom est coupé). */
 .board .cell .name { display: flex; overflow: visible; align-items: center; justify-content: center; }
+
+/* Corrections du tour d'horizon : titre de fin sans « ! » orphelin, cases à cocher plus grandes, ruban BÊTA qui ne cache plus le pied de page. */
+.headline { text-wrap: balance; }
+.switch-row { min-height: 48px; }
+.switch-row input[type="checkbox"] { width: 28px; height: 28px; }
+[data-channel="beta"] .footer { padding-bottom: 56px; }

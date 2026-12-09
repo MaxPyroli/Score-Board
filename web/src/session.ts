@@ -82,7 +82,7 @@ export function membersOf(claims: Claim[], hostUid: string, ownUid: string): Mem
 }
 
 /** Un salon sans aucune activité depuis ce délai est fermé (côté hôte) et n'est plus rejoignable (côté invité). */
-export const SALON_TTL_MS = 12 * 60 * 60 * 1000;
+export const SALON_TTL_MS = 6 * 60 * 60 * 1000;
 /** L'hôte, tant que son appli est ouverte, rafraîchit l'heure du salon à ce rythme (preuve qu'il est toujours là). */
 const HEARTBEAT_MS = 5 * 60 * 1000;
 
@@ -156,7 +156,7 @@ export class HostSession {
     resumeCode?: string,
     /** Pseudo de l'hôte dans le salon. */
     private name = "",
-    /** Appelé quand le salon se ferme tout seul (aucune activité depuis 12 h). */
+    /** Appelé quand le salon se ferme tout seul (aucune activité depuis 6 h). */
     private onExpire?: () => void,
   ) {
     this.code = resumeCode && normalizeCode(resumeCode) ? resumeCode : generateCode();
@@ -221,7 +221,7 @@ export class HostSession {
   }
 
   /** L'hôte dit quel joueur il est (`""` = aucun) : il apparaît alors comme connecté. */
-  /** Toutes les 5 minutes : salon sans activité depuis 12 h = fermé ; sinon on rafraîchit son heure pour que les invités le sachent vivant. */
+  /** Toutes les 5 minutes : salon sans activité depuis 6 h = fermé ; sinon on rafraîchit son heure pour que les invités le sachent vivant. */
   private beat() {
     if (this.stopped) return;
     if (Date.now() - this.lastActivity > SALON_TTL_MS) {
