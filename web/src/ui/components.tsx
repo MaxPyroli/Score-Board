@@ -98,10 +98,11 @@ export function Stepper({ value, min, max, onChange, label }: { value: number; m
   );
 }
 
-export function Dialog({ title, children, onClose }: { title: string; children: ReactNode; onClose(): void }) {
+export function Dialog({ title, children, onClose, closeButton }: { title: string; children: ReactNode; onClose(): void; /** Croix en haut à droite (à la place d'un bouton « Fermer »). */ closeButton?: boolean }) {
   return (
     <div className="scrim" onClick={onClose}>
-      <div className="dialog" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
+      <div className={`dialog ${closeButton ? "with-close" : ""}`} role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
+        {closeButton && <button type="button" className="icon round plain dialog-close" aria-label="Fermer" onClick={onClose}>✕</button>}
         <h2>{title}</h2>
         {children}
       </div>
