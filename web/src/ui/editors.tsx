@@ -693,7 +693,7 @@ function Flip7Players({ match, roundIndex, onResult }: { match: StoredMatch; rou
           const sc = scores[p.id] ?? 0;
           const done = touched.includes(p.id);
           const toggleBust = () => {
-            setEntries((all) => ({ ...all, [p.id]: { ...(all[p.id] ?? emptyFlip7Entry()), busted: !(all[p.id] ?? emptyFlip7Entry()).busted, manual: null } }));
+            setEntries((all) => ({ ...all, [p.id]: { ...(all[p.id] ?? emptyFlip7Entry()), busted: !(all[p.id] ?? emptyFlip7Entry()).busted } }));
             setTouched((t) => (t.includes(p.id) ? t : [...t, p.id]));
           };
           return (
