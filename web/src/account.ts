@@ -7,6 +7,15 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 const ACCOUNT_URL = "https://rsstlrtbyhuixkhpynux.supabase.co";
 const ACCOUNT_KEY = "sb_publishable_YSNZGuapz94SaIG5vAkz0Q_bj8NsuBM";
 
+/** Un compte est-il ouvert sur cet appareil ? (lecture locale, sans rien charger ni contacter) */
+export const hasAccountSession = (): boolean => {
+  try { return localStorage.getItem("paname.account") !== null; } catch { return false; }
+};
+
+/** Prévient le reste de l'appli que le pseudo du compte a changé ou vient d'être connu (ex. pseudo de Play Party). */
+export const ACCOUNT_PSEUDO_EVENT = "paname:pseudo";
+const announce = (pseudo: string) => window.dispatchEvent(new CustomEvent(ACCOUNT_PSEUDO_EVENT, { detail: pseudo }));
+
 export const passkeysSupported = (): boolean => typeof window !== "undefined" && "PublicKeyCredential" in window && !!window.isSecureContext;
 
 let client: Promise<SupabaseClient> | null = null;
@@ -32,7 +41,9 @@ const pseudoOf = (user: { id: string; user_metadata?: Record<string, unknown> })
 export async function currentAccount(): Promise<AccountInfo | null> {
   const sb = await supabase();
   const { data } = await sb.auth.getSession();
-  return data.session ? pseudoOf(data.session.user) : null;
+  const acc = data.session ? pseudoOf(data.session.user) : null;
+  if (acc) announce(acc.pseudo);
+  return acc;
 }
 
 /** Nombre de clés d'accès enregistrées pour le compte connecté. */
@@ -57,6 +68,7 @@ export async function createAccount(pseudo: string): Promise<AccountInfo> {
   const opened = await sb.auth.verifyOtp({ token_hash, type: "magiclink" });
   if (opened.error || !opened.data.user) throw new AccountError("session");
   const account = pseudoOf(opened.data.user);
+  announce(account.pseudo);
   await addPasskey(); // si ça échoue, le compte reste ouvert ici : on peut réessayer sans en recréer un
   return account;
 }
@@ -71,7 +83,21 @@ export async function signInWithPasskey(): Promise<AccountInfo> {
   const sb = await supabase();
   const { data, error } = await sb.auth.signInWithPasskey();
   if (error || !data?.user) throw error ?? new AccountError("connexion");
-  return pseudoOf(data.user);
+  const acc = pseudoOf(data.user);
+  announce(acc.pseudo);
+  return acc;
+}
+
+/** Change le pseudo du compte (données de l'utilisateur et profil). */
+export async function updatePseudo(raw: string): Promise<string> {
+  const pseudo = raw.trim().replace(/\s+/g, " ");
+  if (pseudo.length < 1 || pseudo.length > 20) throw new AccountError("pseudo");
+  const sb = await supabase();
+  const { data, error } = await sb.auth.updateUser({ data: { display_name: pseudo } });
+  if (error || !data.user) throw error ?? new AccountError("pseudo");
+  await sb.from("profiles").update({ display_name: pseudo }).eq("id", data.user.id); // le profil suit ; sans gravité s'il échoue
+  announce(pseudo);
+  return pseudo;
 }
 
 export async function signOut(): Promise<void> {
@@ -88,6 +114,7 @@ export function accountMessage(e: unknown): string {
   const err = e as { name?: string; code?: string; message?: string } | null;
   if (err?.name === "NotAllowedError" || err?.name === "AbortError") return "Annulé : rien n'a été enregistré.";
   const code = err?.code ?? err?.message ?? "";
+  if (code === "pseudo") return "Le pseudo doit faire entre 1 et 20 caractères.";
   if (code === "trop_de_comptes") return "Trop de comptes ont été créés depuis ta connexion. Réessaie dans une heure.";
   if (code === "webauthn_credential_not_found") return "Aucune clé d'accès de ce compte n'a été trouvée sur cet appareil.";
   if (code === "webauthn_credential_exists") return "Cette clé d'accès est déjà enregistrée.";

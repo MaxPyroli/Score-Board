@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Dialog } from "./components";
-import { accountMessage, addPasskey, createAccount, currentAccount, passkeyCount, passkeysSupported, signInWithPasskey, signOut, type AccountInfo } from "../account";
+import { accountMessage, addPasskey, createAccount, currentAccount, passkeyCount, passkeysSupported, signInWithPasskey, signOut, updatePseudo, type AccountInfo } from "../account";
 
 /** Fenêtre « Compte » (bêta) : créer un compte, se connecter, ajouter une clé d'accès, se déconnecter. Tout passe par la clé d'accès. */
 export function AccountSheet({ onClose }: { onClose(): void }) {
@@ -9,6 +9,7 @@ export function AccountSheet({ onClose }: { onClose(): void }) {
   const [pseudo, setPseudo] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null); // nouveau pseudo en cours de saisie
 
   const refresh = async (acc: AccountInfo | null) => {
     setAccount(acc);
@@ -49,7 +50,15 @@ export function AccountSheet({ onClose }: { onClose(): void }) {
       )}
       {account && (
         <>
-          <p><strong>{account.pseudo}</strong>, tu es connecté.</p>
+          {editing === null ? (
+            <p><strong>{account.pseudo}</strong>, tu es connecté. <button className="link-small" onClick={() => setEditing(account.pseudo)}>Modifier mon pseudo</button></p>
+          ) : (
+            <div className="entry-field">
+              <input className="field" aria-label="Nouveau pseudo" maxLength={20} autoFocus value={editing} onChange={(e) => setEditing(e.target.value)} />
+              <button className="btn small" disabled={busy || editing.trim() === ""} onClick={() => run(async () => { const pseudo = await updatePseudo(editing); setAccount({ ...account, pseudo }); setEditing(null); })}>Enregistrer</button>
+              <button className="btn outline small" disabled={busy} onClick={() => setEditing(null)}>Annuler</button>
+            </div>
+          )}
           {keys === 0 && <p className="error">Ton compte n'a pas encore de clé d'accès : sans elle, tu ne pourras pas te reconnecter. Enregistre-la maintenant.</p>}
           {keys !== null && keys > 0 && <p className="hint">{keys} clé{keys > 1 ? "s" : ""} d'accès enregistrée{keys > 1 ? "s" : ""}.</p>}
           <div className="buttons">

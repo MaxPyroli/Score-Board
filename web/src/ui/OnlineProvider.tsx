@@ -5,6 +5,7 @@ import { HostSession, SpectatorSession, rememberHostedSalon, removeAbandonedSalo
 import type { ClaimData } from "../backend";
 import type { StoredMatch } from "../core";
 import { loadPseudo, savePseudo } from "../pseudo";
+import { ACCOUNT_PSEUDO_EVENT, currentAccount, hasAccountSession } from "../account";
 import { loadResume, patchResume } from "../resume";
 
 interface OnlineApi {
@@ -65,6 +66,13 @@ export function OnlineProvider({ children, onJoinScreen }: { children: ReactNode
   const prevMembers = useRef<Map<string, string> | null>(null);
   const settleUntil = useRef(0);
   const setPseudo = (v: string) => { setPseudoState(v); const c = cleanPseudo(v); if (c) savePseudo(c); };
+  // Compte ouvert sur cet appareil : son pseudo est repris dans Play Party (et suit ses changements).
+  useEffect(() => {
+    const apply = (e: Event) => { const v = (e as CustomEvent<string>).detail; const c = cleanPseudo(v); if (c) { setPseudoState(c); savePseudo(c); } };
+    window.addEventListener(ACCOUNT_PSEUDO_EVENT, apply);
+    if (hasAccountSession()) void currentAccount().catch(() => {});
+    return () => window.removeEventListener(ACCOUNT_PSEUDO_EVENT, apply);
+  }, []);
 
   const leave = useCallback(() => {
     hostRef.current?.stop(); hostRef.current = null;
