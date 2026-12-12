@@ -49,3 +49,13 @@ export function Crown() {
     </svg>
   );
 }
+
+/** Silhouette d'un joueur (bouton « Compte »). */
+export function AccountIcon() {
+  return (
+    <svg className="glyph" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="8" r="4" fill="currentColor" />
+      <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor" />
+    </svg>
+  );
+}

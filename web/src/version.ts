@@ -18,7 +18,7 @@ export const COPYRIGHT = `© ${year > FIRST_YEAR ? `${FIRST_YEAR}–${year}` : F
 export const CREDIT = `Codé par Claude, pensé par ${PUBLISHER}`;
 export const CREDIT_SHORT = CREDIT;
 /** Dernière modification de la page de confidentialité (à changer à chaque modification du texte). */
-export const PRIVACY_DATE = "28 octobre 2026";
+export const PRIVACY_DATE = "12 décembre 2026";
 
 const date = new Date(typeof __BUILD_DATE__ === "string" ? __BUILD_DATE__ : Date.now());
 

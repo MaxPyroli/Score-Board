@@ -5,7 +5,7 @@ import { sharingConfigured } from "../backend";
 import { GAMES, type GameDefinition, type Values } from "../games/registry";
 import { forgetGroup, loadGroups, newId, rememberGroup } from "../store";
 import { Meeple } from "./Meeple";
-import { MoreIcon } from "./PlusMinus";
+import { AccountIcon, MoreIcon } from "./PlusMinus";
 import { OnlineButton } from "./online";
 import { useOnline } from "./OnlineProvider";
 import { ChangelogSheet } from "./ChangelogSheet";
@@ -24,6 +24,8 @@ import { gameImage } from "../games/themes";
 import { modeOf } from "../games/counter";
 import { RulesSheet } from "./RulesSheet";
 import { RoundOnline } from "./entry";
+import { AccountSheet } from "./AccountSheet";
+import { passkeysSupported } from "../account";
 import { PLAYER_COLORS, colorHex } from "../playerColors";
 import { Flip7Online } from "./Flip7Online";
 import type { ClaimData } from "../backend";
@@ -83,6 +85,7 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
   /** Invité d'un salon : il ne peut pas lancer de partie, seulement voir les jeux et leurs règles. */
   const guestOnly = online.guest.kind === "live" && !online.guest.ended;
   const [waitHost, setWaitHost] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false); // fenêtre « Compte » (bêta)
   /** Jeu touché alors qu'une partie est déjà en cours : on propose de la reprendre ou d'en lancer une nouvelle. */
   const [choose, setChoose] = useState<GameDefinition | null>(null);
   const [ticket, setTicket] = useState<TicketKind | null>(null);
@@ -91,7 +94,13 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
   const finishedCount = matches.length - ongoing.length;
   return (
     <div className="screen home-screen">
-      <TopBar title={<><Meeple />Score Board</>} actions={<OnlineButton active={online.active} onClick={online.open} />} />
+      <TopBar
+        title={<><Meeple />Score Board</>}
+        actions={<>
+          {betaOn && passkeysSupported() && <button className="icon round plain" aria-label="Compte" onClick={() => setAccountOpen(true)}><AccountIcon /></button>}
+          <OnlineButton active={online.active} onClick={online.open} />
+        </>}
+      />
       <main className="content">
         {online.active && (() => {
           // Play Party : la connexion et les personnes ; la partie partagée est celle que l'hôte a ouverte.
@@ -205,6 +214,7 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
         </span>
         <span>{COPYRIGHT} · {CREDIT_SHORT}</span>
       </footer>
+      {accountOpen && <AccountSheet onClose={() => setAccountOpen(false)} />}
       {choose && (() => {
         const mine = ongoing.filter((m) => m.moduleId === choose.id);
         return (
