@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Dialog } from "./components";
 import { accountMessage, addPasskey, createAccount, currentAccount, passkeyCount, passkeysSupported, signInWithPasskey, signOut, updatePseudo, type AccountInfo } from "../account";
 
-/** Fenêtre « Compte » (bêta) : créer un compte, se connecter, ajouter une clé d'accès, se déconnecter. Tout passe par la clé d'accès. */
+/** Fenêtre « Compte » : créer un compte, se connecter, ajouter une clé d'accès, se déconnecter. Tout passe par la clé d'accès. */
 export function AccountSheet({ onClose }: { onClose(): void }) {
   const [account, setAccount] = useState<AccountInfo | null | undefined>(undefined); // undefined : on regarde
   const [keys, setKeys] = useState<number | null>(null);
@@ -31,7 +31,7 @@ export function AccountSheet({ onClose }: { onClose(): void }) {
     );
   }
   return (
-    <Dialog title="Compte (bêta)" onClose={onClose} closeButton>
+    <Dialog title="Compte" onClose={onClose} closeButton>
       {account === undefined && <p className="hint">Un instant…</p>}
       {account === null && (
         <>

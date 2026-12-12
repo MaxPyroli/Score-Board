@@ -1,6 +1,6 @@
 # Compte commun « Paname Account » (en préparation)
 
-Idée du propriétaire : **un seul compte, par clé d'accès, pour toutes les applis Paname Dev**, en s'appuyant sur le projet Supabase de Tool Proj (région Irlande, `eu-west-1`). Mise en place progressive. Score Board sera la première appli branchée (derrière le mode bêta).
+Idée du propriétaire : **un seul compte, par clé d'accès, pour toutes les applis Paname Dev**, en s'appuyant sur le projet Supabase de Tool Proj (région Irlande, `eu-west-1`). Mise en place progressive. Score Board est la première appli branchée (ouvert à tout le monde depuis le 12 déc. 2026, v0.022).
 
 ## Ce qui existe déjà
 - Supabase Auth avec **clés d'accès (WebAuthn)** activées dans le projet Tool Proj.
@@ -27,6 +27,6 @@ Idée du propriétaire : **un seul compte, par clé d'accès, pour toutes les ap
 ## Fait le 12 déc. 2026 : connexion dans Score Board (bêta)
 - Fonction serveur `paname-signup` (Supabase, projet Tool Proj) : crée un compte avec une adresse technique inexistante (`<uuid>@paname-account.invalid`, confirmée, sans mot de passe) et renvoie un jeton à usage unique ; le navigateur ouvre la session puis enregistre sa clé d'accès avec la vérification native de Supabase Auth (`registerPasskey`). Garde-fous : origine `https://scoreboard.panamedev.fr` seulement, 5 créations par heure par IP (empreinte), 300 par jour au total, table `public.paname_signup_attempts` (RLS sans règle).
 - Pourquoi : Supabase refuse d'enregistrer une clé d'accès pour un compte anonyme ou sans e-mail confirmé ; il n'existe pas d'inscription « clé seule » officielle.
-- Client : `web/src/account.ts` et `web/src/ui/AccountSheet.tsx` (bouton « Compte » à l'accueil, mode bêta seulement). L'API de clés d'accès de supabase-js est expérimentale : à surveiller.
+- Client : `web/src/account.ts` et `web/src/ui/AccountSheet.tsx` (bouton « Se connecter » / pseudo sur l'écran d'accueil, icône « Compte » sur la liste des jeux ; ouvert au public). L'API de clés d'accès de supabase-js est expérimentale : à surveiller.
 - Testé de bout en bout avec un authentificateur virtuel (création, déconnexion, reconnexion par clé) ; les comptes de test ont été supprimés.
 - Pour brancher une autre appli : ajouter son origine dans Authentication → Passkeys, et ajouter son origine dans `ALLOWED_ORIGINS` de `paname-signup`.

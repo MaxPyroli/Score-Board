@@ -85,7 +85,7 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
   /** Invité d'un salon : il ne peut pas lancer de partie, seulement voir les jeux et leurs règles. */
   const guestOnly = online.guest.kind === "live" && !online.guest.ended;
   const [waitHost, setWaitHost] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false); // fenêtre « Compte » (bêta)
+  const [accountOpen, setAccountOpen] = useState(false); // fenêtre « Compte »
   const accountPseudo = useAccountPseudo();
   /** Jeu touché alors qu'une partie est déjà en cours : on propose de la reprendre ou d'en lancer une nouvelle. */
   const [choose, setChoose] = useState<GameDefinition | null>(null);
@@ -98,7 +98,7 @@ export function HomeScreen({ matches, onNew, onOpen, onDelete, onHistory, onOpen
       <TopBar
         title={<><Meeple />Score Board</>}
         actions={<>
-          {betaOn && passkeysSupported() && (
+          {passkeysSupported() && (
             <button className="icon round plain" aria-label={accountPseudo ? `Compte : ${accountPseudo}` : "Se connecter"} onClick={() => setAccountOpen(true)}><AccountIcon /></button>
           )}
           <OnlineButton active={online.active} onClick={online.open} />
