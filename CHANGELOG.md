@@ -2,7 +2,10 @@
 
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
-## v0.021 · 3 déc. 2026
+## v0.022 · en préparation
+- Rien de nouveau pour l’instant.
+
+## v0.021 · 12 déc. 2026
 - Écran d’accueil (mode bêta) : un bouton « Se connecter » (ou ton pseudo une fois connecté) en haut à droite, avec l’icône à droite du texte. Sur la liste des jeux, le bouton Compte reste une simple icône ronde.
 - Compte (mode bêta) : le pseudo du compte est repris dans Play Party et se modifie depuis la fenêtre « Compte ».
 - Compte « Paname Account » (mode bêta pour l’instant) : création de compte et connexion par clé d’accès (Face ID, empreinte, code du téléphone), sans e-mail ni mot de passe. Page de confidentialité mise à jour.
