@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
+import { colorHex } from "../playerColors";
 import type { StoredMatch } from "../core";
 import { plain } from "../core";
 import { emptyFlip7Entry, entryScore, type Flip7Entry } from "../games/flip7";
@@ -67,7 +68,7 @@ export function Flip7Online({ match, entries, meId, isHost, online, onSendMine, 
                     : editable ? <span className="hint">Compter les cartes</span>
                     : <span className="hint">{online.includes(p.id) || p.id === meId ? "en attente…" : "à saisir par l'hôte"}</span>}
                 </span>
-                {e && <span className="token">{plain(Number(e.score))}</span>}
+                {e && <span className={`token ${colorHex(p.color) ? "pc" : ""}`} style={{ "--pc": colorHex(p.color) } as CSSProperties}>{plain(Number(e.score))}</span>}
               </>
             );
             return editable ? (

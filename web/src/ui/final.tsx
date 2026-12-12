@@ -1,3 +1,4 @@
+import { colorHex } from "../playerColors";
 import { useMemo, useState } from "react";
 import { Dialog } from "./components";
 import { MAX_NAME_LENGTH, finalMessage, ordinal, plain, type RankedPlayer, type StoredMatch } from "../core";
@@ -123,7 +124,7 @@ export function FinalScreen({ ranked, meId, onClose, onHome, onResume, onReplay,
               <span className="who-name">{r.player.name}{r.player.id === meId ? " (toi)" : ""}</span>
               {r.rank === 1 && <span className="stamp-win">Vainqueur</span>}
             </span>
-            <strong className="token">{plain(r.total)}</strong>
+            <strong className={`token ${colorHex(r.player.color) ? "pc" : ""}`} style={{ "--pc": colorHex(r.player.color) } as React.CSSProperties}>{plain(r.total)}</strong>
           </div>
         ))}
         <div className="final-actions">

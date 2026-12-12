@@ -1,3 +1,4 @@
+import { colorHex } from "../playerColors";
 import { useEffect, useMemo, useState } from "react";
 import { clearDrafts, draftScope, useDraft } from "../draftState";
 import { Chip, Chips, PlayerGrid, RulesButton, Score, Section, Stepper, TopBar } from "./components";
@@ -701,7 +702,7 @@ function Flip7Players({ match, roundIndex, onResult }: { match: StoredMatch; rou
               <button type="button" className="f7-open" onClick={() => setEditing(p.id)}>
                 <span className="f7-name">{p.name}</span>
                 <span className="f7-hand">{done ? <HandPreview entry={e} /> : <span className="hint">Compter les cartes</span>}</span>
-                <span className="token">{plain(sc)}</span>
+                <span className={`token ${colorHex(p.color) ? "pc" : ""}`} style={{ "--pc": colorHex(p.color) } as React.CSSProperties}>{plain(sc)}</span>
               </button>
               <button
                 type="button" className={`chip f7-bustbtn ${e.busted ? "on" : ""}`} aria-pressed={e.busted}
