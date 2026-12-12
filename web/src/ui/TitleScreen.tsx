@@ -7,7 +7,6 @@ import { Meeple } from "./Meeple";
 import { AccountIcon } from "./PlusMinus";
 import { AccountSheet } from "./AccountSheet";
 import { passkeysSupported, useAccountPseudo } from "../account";
-import { useBetaMode } from "../betaMode";
 
 /**
  * Écran-titre à l'ouverture de l'appli : trois gros boutons, avant la liste des jeux.
@@ -25,8 +24,7 @@ export function TitleScreen({ matches, onNew, onResume, onList, live }: {
   live?: { game: string; onOpen(): void };
 }) {
   const online = useOnline();
-  // Compte (bêta) : bouton étiré en haut à droite, « Se connecter » ou le pseudo du compte à gauche de l'icône.
-  const betaOn = useBetaMode();
+  // Compte : bouton étiré en haut à droite, « Se connecter » ou le pseudo du compte à gauche de l'icône.
   const accountPseudo = useAccountPseudo();
   const [accountOpen, setAccountOpen] = useState(false);
   const ongoing = matches.filter((m) => !isFinished(m));
@@ -35,7 +33,7 @@ export function TitleScreen({ matches, onNew, onResume, onList, live }: {
   return (
     <div className="screen title-screen">
       <div className="title-bg" aria-hidden="true"><i /><i /><i /><i /><i /></div>
-      {betaOn && passkeysSupported() && (
+      {passkeysSupported() && (
         <div className="title-top">
           <button className="btn outline small account-btn" aria-label={accountPseudo ? `Compte : ${accountPseudo}` : "Se connecter"} onClick={() => setAccountOpen(true)}>
             <span className="account-name">{accountPseudo ?? "Se connecter"}</span><AccountIcon />

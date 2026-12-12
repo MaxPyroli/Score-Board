@@ -42,9 +42,9 @@ Seulement si tu crées un salon ou si tu en rejoins un, le site contacte **Fireb
 - Firebase reçoit l'adresse IP de l'appareil qui se connecte, comme tout service en ligne ;
 - seuls ceux qui connaissent le code peuvent suivre la partie.
 
-### Compte « Paname Account » (facultatif, en test)
+### Compte « Paname Account » (facultatif)
 
-Seulement si tu crées un compte (fonction réservée au mode bêta pour l'instant), le site contacte le service d'identité de Paname Dev, hébergé chez **Supabase** en Europe (Irlande). Rien n'est envoyé avant :
+Seulement si tu te connectes ou tu crées un compte (bouton « Se connecter »), le site contacte le service d'identité de Paname Dev, hébergé chez **Supabase** en Europe (Irlande). Rien n'est envoyé avant :
 
 - il n'y a ni e-mail ni mot de passe : le compte s'ouvre avec une clé d'accès (Face ID, empreinte, code du téléphone). Seule la partie publique de la clé est enregistrée ; la partie secrète ne quitte jamais ton appareil ;
 - sont enregistrés : le pseudo choisi, un identifiant, la date de création, la partie publique de chaque clé d'accès et le nom de l'appareil qui la détient ;

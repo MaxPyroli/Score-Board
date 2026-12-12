@@ -49,9 +49,9 @@ export function PrivacySheet({ onClose }: { onClose(): void }) {
           </div>
         </details>
         <details className="rules-section">
-          <summary>Compte « Paname Account » (facultatif, en test)</summary>
+          <summary>Compte « Paname Account » (facultatif)</summary>
           <div className="rules-body">
-            <p>Seulement si tu ouvres « Compte » (réservé au mode bêta pour l'instant) et que tu crées un compte, le site contacte le service d'identité de Paname Dev, hébergé chez <strong>Supabase</strong> en Europe (Irlande). Rien n'est envoyé avant.</p>
+            <p>Seulement si tu te connectes ou tu crées un compte (bouton « Se connecter »), le site contacte le service d'identité de Paname Dev, hébergé chez <strong>Supabase</strong> en Europe (Irlande). Rien n'est envoyé avant.</p>
             <ul>
               <li>Il n'y a ni e-mail ni mot de passe : le compte s'ouvre avec une <strong>clé d'accès</strong> (Face ID, empreinte ou code du téléphone). Seule la partie publique de la clé est enregistrée ; la partie secrète ne quitte jamais ton appareil.</li>
               <li>Sont enregistrés : le pseudo que tu choisis, un identifiant, la date de création, la partie publique de chaque clé d'accès et le nom de l'appareil qui la détient.</li>
