@@ -11,7 +11,7 @@ Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnal
 - Salon Play Party : fermeture automatique après 6 h sans activité (au lieu de 12 h).
 - Skyjo et 6 qui prend : les points d’une manche sont en rouge (plus de points = moins bien), les négatifs en vert. Écran de fin : « ! » plus jamais seul à la ligne. Cases à cocher plus grandes. Le ruban BÊTA ne cache plus le pied de page.
 - La pastille verte de connexion n’est plus rognée en haut quand elle pulse.
-- Couleurs de joueur (facultatives) : à la création, une pastille par joueur pour choisir sa couleur de pion ; elle colore le fond de son cadre de score. Les cadres de score passent en « autocollants » cartoon, et seul ton pseudo est en gras.
+- Couleurs de joueur (mode bêta pour l’instant, pas encore finies) : à la création, une pastille par joueur pour choisir sa couleur de pion ; elle colore le fond de son cadre de score. Les cadres de score passent en « autocollants » cartoon, et seul ton pseudo est en gras.
 - Textes : « On attend plus que : … » en Play Party.
 - Flip 7 : « a sauté » devient « Doublon » (piocher un numéro déjà devant soi élimine de la manche : 0 point) ; en Play Party on peut annuler un doublon.
 - Tous les boutons ont la même animation d’enfoncement (un seul « moteur de bouton » pour toute l’appli).

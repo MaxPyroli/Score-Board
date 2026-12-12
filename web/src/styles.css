@@ -1001,7 +1001,7 @@ button.f7-card:disabled { opacity: .3; filter: grayscale(.9); box-shadow: none; 
   flex: none; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--c, var(--surface));
   box-shadow: 0 3px 0 var(--cast-small, var(--ink)); --sink: 3px; --cast: var(--cast-small, var(--ink));
 }
-.swatch:not(.set):not(.on) { background: repeating-conic-gradient(var(--surface) 0 25%, var(--surface-2) 0 50%) 0 0 / 12px 12px; }
+.swatch.none { background: repeating-conic-gradient(var(--surface) 0 25%, var(--surface-2) 0 50%) 0 0 / 12px 12px; }
 .swatch.on { outline: 3px solid var(--primary); outline-offset: 2px; }
 .swatch:disabled { opacity: .3; }
 .palette { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border-radius: 14px; background: var(--surface-2); }
