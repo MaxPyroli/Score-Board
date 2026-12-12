@@ -1,6 +1,7 @@
 // Compte « Paname Account » (en bêta) : un compte unique par clé d'accès (Face ID, empreinte, code du téléphone), sans e-mail
 // ni mot de passe. Il repose sur le projet Supabase de Paname Dev (voir docs/paname-account.md). Rien n'est contacté
 // tant qu'on n'ouvre pas la fenêtre « Compte » et qu'on n'agit pas ; la bibliothèque est chargée à ce moment-là seulement.
+import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /** Adresse et clé publique du projet (publiques par conception : la sécurité vient des règles de la base). */
@@ -14,7 +15,26 @@ export const hasAccountSession = (): boolean => {
 
 /** Prévient le reste de l'appli que le pseudo du compte a changé ou vient d'être connu (ex. pseudo de Play Party). */
 export const ACCOUNT_PSEUDO_EVENT = "paname:pseudo";
-const announce = (pseudo: string) => window.dispatchEvent(new CustomEvent(ACCOUNT_PSEUDO_EVENT, { detail: pseudo }));
+const PSEUDO_CACHE = "paname.accountPseudo";
+const announce = (pseudo: string | null) => {
+  try { pseudo ? localStorage.setItem(PSEUDO_CACHE, pseudo) : localStorage.removeItem(PSEUDO_CACHE); } catch { /* sans importance */ }
+  window.dispatchEvent(new CustomEvent(ACCOUNT_PSEUDO_EVENT, { detail: pseudo }));
+};
+
+/** Pseudo du compte connecté (null si personne) ; se met à jour tout seul. Affichage immédiat grâce au dernier pseudo connu. */
+export function useAccountPseudo(): string | null {
+  const [pseudo, setPseudo] = useState<string | null>(() => {
+    if (!hasAccountSession()) return null;
+    try { return localStorage.getItem(PSEUDO_CACHE); } catch { return null; }
+  });
+  useEffect(() => {
+    const on = (e: Event) => setPseudo((e as CustomEvent<string | null>).detail);
+    window.addEventListener(ACCOUNT_PSEUDO_EVENT, on);
+    if (hasAccountSession()) void currentAccount().then((a) => { if (!a) setPseudo(null); }).catch(() => {});
+    return () => window.removeEventListener(ACCOUNT_PSEUDO_EVENT, on);
+  }, []);
+  return pseudo;
+}
 
 export const passkeysSupported = (): boolean => typeof window !== "undefined" && "PublicKeyCredential" in window && !!window.isSecureContext;
 
@@ -103,6 +123,7 @@ export async function updatePseudo(raw: string): Promise<string> {
 export async function signOut(): Promise<void> {
   const sb = await supabase();
   await sb.auth.signOut();
+  announce(null);
 }
 
 export class AccountError extends Error {
