@@ -1014,3 +1014,11 @@ button.f7-card:disabled { opacity: .3; filter: grayscale(.9); box-shadow: none; 
 .switch-row { min-height: 48px; }
 .switch-row input[type="checkbox"] { width: 28px; height: 28px; }
 [data-channel="beta"] .footer { padding-bottom: 56px; }
+
+/* Scores dans les lignes (Flip 7, saisie en salon, classement de fin) : même « autocollant » que le tableau du haut (contour d'encre, reflet, sans ombre portée), aux couleurs du joueur s'il en a une. */
+.token, .rank-row .token {
+  position: relative; background: #fffaf0; color: #2a2118; font-weight: 900; border: 3px solid #2a2118; outline: none; border-radius: 14px;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .12); padding: 2px 12px; min-width: 2.6em; text-align: center;
+}
+.token::before { content: ""; position: absolute; left: 6px; top: 3px; width: 10px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .6); transform: rotate(-12deg); pointer-events: none; }
+.token.pc, .rank-row .token.pc { background: var(--pc); color: #fff; -webkit-text-stroke: .16em #2a2118; paint-order: stroke fill; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .2); }

@@ -1,5 +1,6 @@
 import { PlusMinus } from "./PlusMinus";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
+import { colorHex } from "../playerColors";
 import { parseScore, type StoredMatch } from "../core";
 import type { GameDefinition } from "../games/registry";
 import { tryBuildRound, type Entries, type Entry } from "../guestEntry";
@@ -79,7 +80,7 @@ export function RoundOnline({ match, game, entries, meId, isHost, online, onSend
                     : editable ? <span className="hint">Saisir le score</span>
                     : <span className="hint">{online.includes(p.id) || p.id === meId ? "en attente…" : "à saisir par l'hôte"}</span>}
                 </span>
-                {e && <span className="token">{e.score}</span>}
+                {e && <span className={`token ${colorHex(p.color) ? "pc" : ""}`} style={{ "--pc": colorHex(p.color) } as CSSProperties}>{e.score}</span>}
               </>
             );
             return editable ? (
