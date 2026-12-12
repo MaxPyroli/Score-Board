@@ -322,6 +322,8 @@ export function NewMatchScreen({ game, onBack, onStart, salonPlayers }: {
   // Couleur de pion de chaque joueur (facultative) et joueur dont on choisit la couleur.
   const [colors, setColors] = useState<(string | null)[]>([]);
   const [pickColor, setPickColor] = useState<number | null>(null);
+  // Les couleurs de joueur ne sont pas finies : elles restent cachées derrière le mode bêta.
+  const betaOn = useBetaMode();
   // Tous les réglages sont gardés en texte (« true »/« false », nombres, choix), comme dans la partie.
   const [values, setValues] = useState<Values>(() => ({
     ...Object.fromEntries(game.choiceOptions?.map((c) => [c.key, c.default]) ?? []),
@@ -368,7 +370,7 @@ export function NewMatchScreen({ game, onBack, onStart, salonPlayers }: {
   });
 
   const build = (): StoredMatch => {
-    const players: Player[] = Array.from({ length: count }, (_, i) => ({ id: newId(), name: effective(i), ...(colors[i] ? { color: colors[i]! } : {}) }));
+    const players: Player[] = Array.from({ length: count }, (_, i) => ({ id: newId(), name: effective(i), ...(betaOn && colors[i] ? { color: colors[i]! } : {}) }));
     try {
       localStorage.setItem(NAMES_KEY, JSON.stringify(players.map((p) => p.name)));
     } catch { /* sans importance */ }
@@ -412,17 +414,19 @@ export function NewMatchScreen({ game, onBack, onStart, salonPlayers }: {
           <div className="inputs">
             {Array.from({ length: count }, (_, i) => (
               <div key={i} className="name-row">
-                <button
-                  type="button" className={`swatch ${colors[i] ? "set" : ""}`} style={{ "--c": colorHex(colors[i] ?? undefined) } as React.CSSProperties}
-                  aria-label={`Couleur du joueur ${i + 1}${colors[i] ? ` : ${colors[i]}` : ""}`} aria-expanded={pickColor === i}
-                  onClick={() => setPickColor(pickColor === i ? null : i)}
-                />
+                {betaOn && (
+                  <button
+                    type="button" className={`swatch ${colors[i] ? "set" : "none"}`} style={{ "--c": colorHex(colors[i] ?? undefined) } as React.CSSProperties}
+                    aria-label={`Couleur du joueur ${i + 1}${colors[i] ? ` : ${colors[i]}` : ""}`} aria-expanded={pickColor === i}
+                    onClick={() => setPickColor(pickColor === i ? null : i)}
+                  />
+                )}
                 <input
                   className="field wide" placeholder={`Joueur ${i + 1}`} aria-label={`Nom du joueur ${i + 1}`}
                   value={nameAt(i)} maxLength={20}
                   onChange={(e) => setNames((all) => { const next = [...all]; next[i] = e.target.value; return next; })}
                 />
-                {pickColor === i && (
+                {betaOn && pickColor === i && (
                   <div className="palette" role="group" aria-label={`Couleur du joueur ${i + 1}`}>
                     {PLAYER_COLORS.map((c) => {
                       const used = colors.some((x, j) => j !== i && j < count && x === c.id);
