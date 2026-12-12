@@ -168,3 +168,34 @@ export function RenameDialog({ current, validate, onSubmit, onClose }: {
     </Dialog>
   );
 }
+
+/** Modifier les noms de tous les joueurs en cours de partie (solo ou hôte). */
+export function RenamePlayersDialog({ players, onSubmit, onClose }: {
+  players: { id: string; name: string }[];
+  onSubmit(names: Record<string, string>): void;
+  onClose(): void;
+}) {
+  const [texts, setTexts] = useState<Record<string, string>>(() => Object.fromEntries(players.map((p) => [p.id, p.name])));
+  const clean = (t: string) => t.trim().replace(/\s+/g, " ");
+  const values = players.map((p) => clean(texts[p.id] ?? ""));
+  const empty = values.some((v) => v === "");
+  const duplicate = new Set(values.map((v) => v.toLowerCase())).size !== values.length;
+  const ok = !empty && !duplicate;
+  return (
+    <Dialog title="Modifier les noms" onClose={onClose}>
+      <div className="rename-list">
+        {players.map((p, i) => (
+          <input
+            key={p.id} className="field wide" value={texts[p.id] ?? ""} maxLength={MAX_NAME_LENGTH} aria-label={`Nom du joueur ${i + 1}`}
+            onChange={(e) => setTexts((t) => ({ ...t, [p.id]: e.target.value }))}
+          />
+        ))}
+      </div>
+      {duplicate && !empty && <p className="error">Deux joueurs ont le même nom.</p>}
+      <div className="buttons">
+        <button className="btn outline" onClick={onClose}>Annuler</button>
+        <button className="btn" disabled={!ok} onClick={() => onSubmit(Object.fromEntries(players.map((p, i) => [p.id, values[i]])))}>Valider</button>
+      </div>
+    </Dialog>
+  );
+}

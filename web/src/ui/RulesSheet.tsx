@@ -49,7 +49,6 @@ export function RulesSheet({ gameId, focus, onClose }: { gameId: string; focus?:
         </header>
         <p className="rules-summary">{doc.summary}</p>
         {doc.sections.map((s) => <Section key={s.id} section={s} open={s.id === opened} />)}
-        <button className="btn" onClick={onClose}>Fermer</button>
       </div>
     </div>
   );
