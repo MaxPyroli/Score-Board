@@ -23,3 +23,10 @@ Idée du propriétaire : **un seul compte, par clé d'accès, pour toutes les ap
 1. Connexion / création de compte par clé d'accès (bêta).
 2. Synchronisation des parties entre appareils.
 3. Profil (pseudo) et statistiques.
+
+## Fait le 12 déc. 2026 : connexion dans Score Board (bêta)
+- Fonction serveur `paname-signup` (Supabase, projet Tool Proj) : crée un compte avec une adresse technique inexistante (`<uuid>@paname-account.invalid`, confirmée, sans mot de passe) et renvoie un jeton à usage unique ; le navigateur ouvre la session puis enregistre sa clé d'accès avec la vérification native de Supabase Auth (`registerPasskey`). Garde-fous : origine `https://scoreboard.panamedev.fr` seulement, 5 créations par heure par IP (empreinte), 300 par jour au total, table `public.paname_signup_attempts` (RLS sans règle).
+- Pourquoi : Supabase refuse d'enregistrer une clé d'accès pour un compte anonyme ou sans e-mail confirmé ; il n'existe pas d'inscription « clé seule » officielle.
+- Client : `web/src/account.ts` et `web/src/ui/AccountSheet.tsx` (bouton « Compte » à l'accueil, mode bêta seulement). L'API de clés d'accès de supabase-js est expérimentale : à surveiller.
+- Testé de bout en bout avec un authentificateur virtuel (création, déconnexion, reconnexion par clé) ; les comptes de test ont été supprimés.
+- Pour brancher une autre appli : ajouter son origine dans Authentication → Passkeys, et ajouter son origine dans `ALLOWED_ORIGINS` de `paname-signup`.
