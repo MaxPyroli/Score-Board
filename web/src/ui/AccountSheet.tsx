@@ -24,14 +24,13 @@ export function AccountSheet({ onClose }: { onClose(): void }) {
 
   if (!passkeysSupported()) {
     return (
-      <Dialog title="Compte" onClose={onClose}>
+      <Dialog title="Compte" onClose={onClose} closeButton>
         <p className="hint">Ce navigateur ne gère pas les clés d'accès (ou la page n'est pas sécurisée). Essaie avec un navigateur récent sur ton téléphone.</p>
-        <div className="buttons"><button className="btn" onClick={onClose}>Fermer</button></div>
       </Dialog>
     );
   }
   return (
-    <Dialog title="Compte (bêta)" onClose={onClose}>
+    <Dialog title="Compte (bêta)" onClose={onClose} closeButton>
       {account === undefined && <p className="hint">Un instant…</p>}
       {account === null && (
         <>
@@ -59,12 +58,11 @@ export function AccountSheet({ onClose }: { onClose(): void }) {
             </button>
           </div>
           <div className="buttons">
-            <button className="btn outline" disabled={busy} onClick={() => run(async () => { await signOut(); await refresh(null); })}>Me déconnecter</button>
+            <button className="btn danger" disabled={busy} onClick={() => run(async () => { await signOut(); await refresh(null); })}>Me déconnecter</button>
           </div>
         </>
       )}
       {message && <p className="error" role="alert">{message}</p>}
-      <div className="buttons"><button className="btn outline" onClick={onClose}>Fermer</button></div>
     </Dialog>
   );
 }

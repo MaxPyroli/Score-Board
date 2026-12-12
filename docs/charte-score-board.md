@@ -32,6 +32,7 @@ Elle se complète **au fil de l'eau** : à chaque décision de design prise avec
 
 ## Journal des décisions
 
+- **12 déc. 2026 (nuit)** : fenêtres sans bouton « Fermer » en bas : une croix en haut à droite ; « Me déconnecter » en rouge pour créer une alternance de couleurs dans la fenêtre Compte (choix assumé, hors règle « rouge = destruction »).
 - **12 déc. 2026 (soir)** : les couleurs de joueur restent cachées derrière le mode bêta pour la version du soir (pas finies) ; à reprendre plus tard.
 - **12 déc. 2026** : les scores des lignes (Flip 7, saisie en salon, classement de fin) reprennent le cadre « autocollant » du tableau du haut, aux couleurs du joueur. À décider plus tard (maquettes dans Tool Proj) : titres des règles et liens en relief ou lien assumé, autocollants plats pour NOUVEAU / ×2 / notifications, champs de saisie creusés.
 - **9 déc. 2026** : couleurs de joueur (fond du cadre de score, choix à la création) ; scores en « autocollant » cartoon (fini les fenêtres creusées « panneau de bus ») ; pseudo en gras seulement pour soi ; pas de cadre penché.
