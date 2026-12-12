@@ -27,6 +27,8 @@ export function Flip7Online({ match, entries, meId, isHost, online, onSendMine, 
   const round = match.rounds.length;
   // Cartes comptées sur cet appareil (pour rouvrir la fenêtre telle qu'on l'a laissée) ; propres à la manche.
   const [hands, setHands] = useState<Record<string, Flip7Entry>>({});
+  // Saisie qu'avait un joueur avant d'appuyer sur « Doublon » : on la remet si on annule le doublon.
+  const [before, setBefore] = useState<Record<string, { hand?: Flip7Entry; entry: Entry }>>({});
   const [editing, setEditing] = useState<string | null>(null);
   const handKey = (id: string) => `${round}:${id}`;
   const canEdit = (id: string) => id === meId || (isHost && !online.includes(id));
@@ -75,8 +77,21 @@ export function Flip7Online({ match, entries, meId, isHost, online, onSendMine, 
                   type="button" className={`chip f7-bustbtn ${isBust ? "on" : ""}`} aria-pressed={isBust}
                   aria-label={isBust ? `${p.name} : doublon (annuler)` : `${p.name} : doublon`} title="Doublon : éliminé de la manche, 0 point"
                   onClick={() => {
-                    if (isBust) { setHands((h) => { const n = { ...h }; delete n[handKey(p.id)]; return n; }); if (mine) onClearMine(); else onClearFor(p.id); }
-                    else send(p.id, { ...emptyFlip7Entry(), busted: true });
+                    const key = handKey(p.id);
+                    if (isBust) {
+                      const prev = before[key];
+                      if (prev) {
+                        // On remet ce qui était saisi avant le doublon.
+                        if (prev.hand) setHands((h) => ({ ...h, [key]: prev.hand! })); else setHands((h) => { const n = { ...h }; delete n[key]; return n; });
+                        if (mine) onSendMine(prev.entry); else onSendFor(p.id, prev.entry);
+                      } else {
+                        setHands((h) => { const n = { ...h }; delete n[key]; return n; });
+                        if (mine) onClearMine(); else onClearFor(p.id);
+                      }
+                    } else {
+                      if (e) setBefore((b) => ({ ...b, [key]: { hand, entry: e } }));
+                      send(p.id, { ...emptyFlip7Entry(), busted: true });
+                    }
                   }}
                 >💥</button>
               </div>

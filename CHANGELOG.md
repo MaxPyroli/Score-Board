@@ -3,6 +3,10 @@
 Version du site web. Le numéro augmente de 0.001 à chaque nouvelle fonctionnalité (pas pour un correctif).
 
 ## v0.021 · 3 déc. 2026
+- Flip 7 : annuler un « Doublon » remet le score qui était saisi avant (en solo comme en Play Party).
+- Règles : un seul bouton pour fermer (la croix, qui reste visible en haut).
+- Menu de la partie : « Modifier les noms » pour changer les noms des joueurs en cours de partie.
+- La page ne bouge plus d’un cheveu quand une barre de défilement apparaît (ordinateur).
 - Salon Play Party : fermeture automatique après 6 h sans activité (au lieu de 12 h).
 - Skyjo et 6 qui prend : les points d’une manche sont en rouge (plus de points = moins bien), les négatifs en vert. Écran de fin : « ! » plus jamais seul à la ligne. Cases à cocher plus grandes. Le ruban BÊTA ne cache plus le pied de page.
 - La pastille verte de connexion n’est plus rognée en haut quand elle pulse.

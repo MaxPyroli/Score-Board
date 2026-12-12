@@ -18,7 +18,7 @@ import { ticketFormAvailable, type TicketKind } from "../ticket";
 import { TicketSheet } from "./TicketSheet";
 import { useMe } from "../me";
 import { useRecentlyGone } from "../presence";
-import { EndedScreen, FinalScreen, RenameDialog, WhoAreYou } from "./final";
+import { EndedScreen, FinalScreen, RenameDialog, RenamePlayersDialog, WhoAreYou } from "./final";
 import { GameArt } from "./GameArt";
 import { gameImage } from "../games/themes";
 import { modeOf } from "../games/counter";
@@ -585,6 +585,7 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
   const ranked = ranking(match.players, totals, game.lowestWins(match));
   const showPicker = pickerOpen || (!!askWho && me === undefined);
   const [renameOpen, setRenameOpen] = useState(false);
+  const [renameAllOpen, setRenameAllOpen] = useState(false);
   const [pendingName, setPendingName] = useState<string | undefined>();
   const myName = match.players.find((p) => p.id === me)?.name;
   // Signature de cet appareil dans la session (qui je suis, nom demandé s'il y en a un).
@@ -650,6 +651,7 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
                 <button disabled={match.rounds.length === 0} onClick={undo}>Annuler la dernière manche</button>
                 <button disabled={match.rounds.length === 0 || finished} onClick={() => onChange(finishMatch(match))}>Terminer la partie</button>
                 {onShare && <button onClick={onShare}>Jouer cette partie dans le salon</button>}
+                <button onClick={() => setRenameAllOpen(true)}>Modifier les noms</button>
                 <button onClick={() => setPickerOpen(true)}>Qui suis-je ?</button>
                 <button onClick={() => setConfirmDelete(true)}>Supprimer la partie</button>
               </div>
@@ -804,6 +806,21 @@ export function MatchScreen({ match, game, onBack, onNewRound, onEditRound, onCh
           Dernière manche annulée
           <button onClick={() => { onChange(undone); setUndone(null); }}>Rétablir</button>
         </div>
+      )}
+      {renameAllOpen && (
+        <RenamePlayersDialog
+          players={match.players}
+          onClose={() => setRenameAllOpen(false)}
+          onSubmit={(names) => {
+            // Renommages un par un : un échange de noms entre deux joueurs passe par un nom provisoire.
+            let m = match;
+            const todo = match.players.filter((p) => names[p.id] !== p.name);
+            for (const p of todo) m = { ...m, players: m.players.map((q) => (q.id === p.id ? { ...q, name: `\u0000${q.id}` } : q)) };
+            for (const p of todo) m = { ...m, players: m.players.map((q) => (q.id === p.id ? { ...q, name: names[p.id] } : q)) };
+            if (todo.length) onChange(m);
+            setRenameAllOpen(false);
+          }}
+        />
       )}
       {renameOpen && myName !== undefined && (
         <RenameDialog current={pendingName ?? myName} validate={(raw) => (me ? validName(match, me, raw) : null)} onSubmit={submitName} onClose={() => setRenameOpen(false)} />
