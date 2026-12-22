@@ -27,7 +27,7 @@ Si tu choisis de partager une partie, elle est envoyée directement aux téléph
 
 ## Site (version web)
 
-La version web enregistre tes parties, tes derniers noms et tes préférences **uniquement dans ton navigateur**. Aucun compte, aucune publicité, aucun outil de mesure d'audience, aucun traceur. Les polices et les scripts sont hébergés avec le site : aucune requête vers un tiers pour l'afficher.
+La version web enregistre tes parties, tes derniers noms et tes préférences **uniquement dans ton navigateur**. Aucun compte obligatoire (le compte facultatif est décrit plus bas), aucune publicité, aucun outil de mesure d’audience, aucun traceur. Les polices et les scripts sont hébergés avec le site : aucune requête vers un tiers pour l'afficher.
 
 ### Signalements : Tool Proj (outil de Paname Dev)
 
