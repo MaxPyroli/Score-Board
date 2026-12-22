@@ -1,0 +1,45 @@
+{
+  "slug": "scoreboard",
+  "name": "Score Board",
+  "tag": "Jeux de société",
+  "tagline": "Le compagnon de tes parties de jeu de société.",
+  "pitch": "Compte les points de Tarot, Skyjo, 7 Wonders et d'autres jeux, avec des confettis à la victoire. Avec Play Party, chacun suit la partie en direct et saisit son score depuis son téléphone.",
+  "accent": "#878300",
+  "format": "phone",
+  "chips": ["Web · PWA", "Play Party en direct", "7 jeux"],
+  "hero_hint": "L'écran d'accueil de Score Board.",
+  "icon": "icon.png",
+  "links": [
+    { "kind": "web", "url": "https://scoreboard.panamedev.fr/" }
+  ],
+  "privacy_page": "showroom/confidentialite.html",
+  "features": [
+    {
+      "title": "Choisis ton jeu",
+      "text": "Tarot, Skyjo, Les Aventuriers du Rail, 7 Wonders, Sushi Go Party !, 6 qui prend ! et un compteur libre : chaque jeu a ses règles de score, déjà prêtes.",
+      "hint": "La liste des jeux, un jeu par carte."
+    },
+    {
+      "title": "La saisie d'une manche",
+      "text": "À chaque manche, tu entres les points de chacun et l'appli calcule le reste : bonus, points doublés, classement et score total toujours à jour.",
+      "hint": "Une partie de Skyjo après trois manches."
+    },
+    {
+      "title": "Play Party : en direct",
+      "text": "Crée un salon, les autres te rejoignent avec un code ou un QR code. Tout le monde voit la partie en direct et chacun peut saisir son propre score.",
+      "hint": "Le salon avec son code et son QR code."
+    },
+    {
+      "title": "Fin de partie",
+      "text": "Quand la partie se termine : classement, vainqueur, confettis, et un bouton pour rejouer tout de suite avec les mêmes joueurs. Tes parties restent dans l'historique.",
+      "hint": "L'écran de résultats avec le classement."
+    }
+  ],
+  "shots": [
+    "01-light.jpg", "01-dark.jpg",
+    "02-light.jpg", "02-dark.jpg",
+    "03-light.jpg", "03-dark.jpg",
+    "04-light.jpg", "04-dark.jpg",
+    "05-light.jpg", "05-dark.jpg"
+  ]
+}
